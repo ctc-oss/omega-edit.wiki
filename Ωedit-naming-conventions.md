@@ -2,9 +2,13 @@
 
 In a project where there are multiple words and even different character sets, you may wonder how to express the name of the project.  This guide will advise you on what name to choose under what circumstances.
 
-### When referenced in text or log messages:
+## In publications and text
 
-The preferred representation is Ωedit, followed by OmegaEdit.
+The preferred representation is Ωedit, followed by OmegaEdit
+
+## In logs
+
+OmegaEdit
 
 ## In source code
 
