@@ -8,23 +8,27 @@ The preferred representation is Ωedit, followed by OmegaEdit.
 
 ## In source code
 
-### Snake Case:
+### Snake case:
 
 omega_edit
 
-### Camel Case:
+### Camel case:
 
 omegaEdit
 
-### Pascal Case:
+### Pascal case:
 
 OmegaEdit
 
-### Skewer Case:
+### Skewer case:
 
 omega-edit
 
-## As a library
+## On the file system
+
+The preference is to use all lower-case with an underscore between omega and edit.
+
+### Library names:
 
 libomega_edit.a
 
@@ -33,3 +37,11 @@ libomega_edit.so
 libomega_edit.dylib
 
 libomega_edit.dll
+
+### In directory names:
+
+omega_edit
+
+### In file names:
+
+omega_edit.ext
