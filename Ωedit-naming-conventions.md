@@ -30,7 +30,7 @@ omega-edit
 
 ## On the file system
 
-The preference is to use all lower-case with an underscore between omega and edit.
+The preference is to use all lower-case with an underscore between omega and edit. For bindings into other languages (such as Java where files are named after the classes they define), the preferred idioms of the language supersede the naming conventions in this guide.
 
 ### Library names:
 
