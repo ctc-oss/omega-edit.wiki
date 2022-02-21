@@ -14,3 +14,6 @@ implied.  See the License for the specific language governing permissions and li
 ```
 
 By convention, we only require the start year (2021) to be present, so there is no need to update all the source files for each year that the project is active.
+
+References:
+ - https://www.copyrightlaws.com/copyright-symbol-notice-year/
