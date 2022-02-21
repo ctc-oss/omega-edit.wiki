@@ -1,6 +1,6 @@
 ## Core Ωedit library
 
-The Ωedit library is designed as a C library, though the C API can be implemented in C and/or C++, but what is publically exposed is a C API.  As a free, open-source library, it is designed to be portable and easily integrated into other products, and we feel a simple C API is the best option to accomplish those objectives.
+The Ωedit library is designed as a C library, though the C API can be implemented in C and/or C++, but what is publically exposed is a C API.  As a free, open-source library, Ωedit is designed to be portable and easily integrated into other products, and we feel a simple C API is the best option to accomplish those objectives.
 
 Ωedit does allow for C++ conveniences, but the core functionality must be in C with optional C++ conveniences.  Core functionality will in C `.h` headers and C++ conveniences will be in C++ `.hpp` headers making them easily distinguishable from one another based on the file extension.
 
