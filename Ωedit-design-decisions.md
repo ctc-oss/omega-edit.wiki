@@ -1,0 +1,19 @@
+## Core Ωedit library
+
+The Ωedit library is designed as a C library, though the C API can be implemented in C and/or C++, but what is publically exposed is a C API.  As a free, open-source library, it is designed to be portable and easily integrated into other products, and we feel a simple C API is the best option to accomplish those objectives.
+
+Ωedit does allow for C++ conveniences, but the core functionality must be in C with optional C++ conveniences.  Core functionality will in C .h headers and C++ conveniences will be in C++ .hpp headers.
+
+The Ωedit library does not publicly expose its data structures, only functions that act on opaque pointers.  This gives the library complete control over its internal data structures and how they are accessed and mutated.
+
+Ωedit uses 64-bit signed offsets and lengths instead of unsigned counterparts like off_t, size_t, and uint64_t.  This is done to maximize integration possibilities and to provide error reporting using negative values.  This means the maximum length and offset that Ωedit can handle is 18,446,744,073,709,551,616, instead of twice that, which we feel is acceptable.
+
+The core Ωedit library is not thread-safe.  Thread safety can be be done in middleware or in the application layer.
+
+## Bindings
+
+As a relatively simple C library, we want it to be accessible to different programming languages.  Ωedit uses C callbacks to handle events.  Callbacks can be a significant challenge as there is no standard way for C code to call functions written in other languages.  We tried using SWIG to generate binding for Java and JavaScript, but couldn't get clean callback support, so we decided to use jnr-ffi and hand-write the bindings instead of using a generator like SWIG.  The resulting code is much cleaner and understandable over hundreds of lines of generated code and questionable (at best) support for callbacks.
+
+## RPC server/client
+
+Ωedit has a very efficient Remote Procedure Call (RPC) implementation for a server and client.  There are reference server and client implementation done in C++ and a production implementation in Scala.  The RPC middleware is handing threaded event subscriptions, which are easier to implement and maintain in Scala than C++, which is why we're backing the Scala implementation for production use.  We selected gRPC as our RPC solution because its fast, relatively safe (using protocol buffers for data transfer objects (DTO)), uses a simple RPC definition language, generates server and client boilerplate in a large number of modern languages, works over HTTP/2 or Unix Domain Sockets (UDS), cross-platform, and is Apache 2 licensed.
