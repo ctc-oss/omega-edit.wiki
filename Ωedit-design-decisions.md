@@ -2,11 +2,11 @@
 
 The Ωedit library is designed as a C library, though the C API can be implemented in C and/or C++, but what is publically exposed is a C API.  As a free, open-source library, it is designed to be portable and easily integrated into other products, and we feel a simple C API is the best option to accomplish those objectives.
 
-Ωedit does allow for C++ conveniences, but the core functionality must be in C with optional C++ conveniences.  Core functionality will in C .h headers and C++ conveniences will be in C++ .hpp headers.
+Ωedit does allow for C++ conveniences, but the core functionality must be in C with optional C++ conveniences.  Core functionality will in C `.h` headers and C++ conveniences will be in C++ `.hpp` headers making them easily distinguishable from one another based on the file extension.
 
 The Ωedit library does not publicly expose its data structures, only functions that act on opaque pointers.  This gives the library complete control over its internal data structures and how they are accessed and mutated.
 
-Ωedit uses 64-bit signed offsets and lengths instead of unsigned counterparts like off_t, size_t, and uint64_t.  This is done to maximize integration possibilities and to provide error reporting using negative values.  This means the maximum length and offset that Ωedit can handle is 18,446,744,073,709,551,616, instead of twice that, which we feel is acceptable.
+Ωedit uses `int64_t`, 64-bit signed integers, for offsets and lengths instead of unsigned counterparts like `off_t`, `size_t`, and `uint64_t`.  This is done to maximize integration possibilities and to provide error reporting using negative values.  This means the maximum length and offset that Ωedit can handle is 18,446,744,073,709,551,616, instead of twice that, which we feel is acceptable.
 
 The core Ωedit library is not thread-safe.  Thread safety can be be done in middleware or in the application layer.
 
