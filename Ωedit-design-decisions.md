@@ -8,7 +8,7 @@ The Ωedit library does not publicly expose its data structures, only functions 
 
 Ωedit uses `int64_t`, 64-bit signed integers, for offsets and lengths instead of unsigned counterparts like `off_t`, `size_t`, and `uint64_t`.  This is done to maximize integration possibilities and to provide error reporting using negative values.  This means the maximum length and offset that Ωedit can handle is 18,446,744,073,709,551,616, instead of twice that, which we feel is acceptable.
 
-The core Ωedit library is not thread-safe.  Thread safety can be done in middleware or in the application layer.
+The core Ωedit library is not thread-safe.  Thread safety can be done in middleware or the application layer.
 
 ## Bindings
 
