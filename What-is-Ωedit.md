@@ -147,11 +147,35 @@ int main() {
 
 ## Additional Editing Capabilities
 
+### Clear
+
+```c
+// declared in edit.h
+
+int omega_edit_clear_changes(omega_session_t *session_ptr);
+```
+
+To clear all changes made to a session, call `omega_edit_clear_changes` with the session to clear all changes from.  Zero is returned on success or non-zero on failure.
+
 ### Undo
+
+```c
+// declared in edit.h
+
+int64_t omega_edit_undo_last_change(omega_session_t *session_ptr);
+```
+
+To undo the last change to a session, call `omega_edit_undo_last_change` with the session to undo the last change from.  What is returned is a _negative_ serial number of the undone change if successful, and zero otherwise.
 
 ### Redo
 
-### Clear
+```c
+// declared in edit.h
+
+int64_t omega_edit_redo_last_undo(omega_session_t *session_ptr);
+```
+
+To redo the last undone change to a session, call `omega_edit_redo_last_undo` with a session to redo the last undo.  What is returned is the positive serial number of the redone change if successful, and zero otherwise.
 
 ## Search
 
