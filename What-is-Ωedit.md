@@ -1,10 +1,8 @@
-## What it is
-
 Ωedit is a back-end system for building editor front-ends.  Ωedit has a C/C++ library, a Scala and C++ gRPC server, and a TypeScript gRPC client that can operate over HTTP/2 or Unix Domain Sockets (UDS).  Ωedit handles all the editing bookkeeping and file I/O allowing the front-end to focus on presentation.  The front-end application creates one or more viewports that are subscribed to.  Desired changes are then sent to the local Ωedit client, which communicates changes to the server, which then sends them into the library.  Changes that affect the subscribed viewport(s) are then communicated back to the server, then over to the client, and then to the front-end which renders the data in the affected viewports.  These round trips are very fast and efficient (thousands of changes per second).  Such an architecture allows for efficient (in both time and space) editing of very large files.  Ωedit does not load the file being edited in memory, instead it keeps track of the changes, and can compute the changes for any given data segment or viewport on the fly.  This allows you to page through the data with the edits applied, or have several viewports into the data all being kept up to date with changes being made.
 
-## The basics
+# The Basics
 
-### Sessions
+## Sessions
 
 ```c
 // declared in edit.h
@@ -15,7 +13,7 @@ omega_session_t *omega_edit_create_session(const char *file_path, omega_session_
 
 All editing is done using an Ωedit session.  When a session is created, it can be populated with the contents of an existing file, or it can be created empty.  A callback function and a pointer to user data can be registered at creation time, which will be called when desired session events take place.  What is returned is an opaque session pointer that will be needed for many of the other functions in Ωedit.
 
-### Viewports
+## Viewports
 
 ```c
 // declared in edit.h
@@ -161,12 +159,12 @@ int main() {
 
 ## Byte Transforms
 
-## Integration Beyond C/C++
+# Integration Beyond C/C++
 
-### Scala
+## Scala
 
-### Remote Procedure Call (RPC)
+## Remote Procedure Call (RPC)
 
-#### TypeScript
+### TypeScript
 
-## Testing
+# Testing
