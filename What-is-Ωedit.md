@@ -179,6 +179,17 @@ To redo the last undone change to a session, call `omega_edit_redo_last_undo` wi
 
 ## Search
 
+```c
+// declared in search.h
+
+omega_search_context_t *
+omega_search_create_context_bytes(const omega_session_t *session_ptr, const omega_byte_t *pattern,
+                                  int64_t pattern_length, int64_t session_offset, int64_t session_length,
+                                  int case_insensitive);
+```
+
+To search a segment of data in a session for a byte pattern, first create a search context using the `omega_search_create_context_bytes` function.  The function takes the session to search, the byte pattern to search for, the byte pattern length, the session offset to start the search, then the number of bytes out from the given session offset to search, and finally if the search should be case insensitive or not (zero for case sensitive searching and non-zero otherwise).  What is returned is an opaque search context pointer that can be iterated over to find matches.  For a simple example, see `src/examples/search.cpp`, and to see how search and replace can be implemented, see `src/examples/replace.cpp`.  When the search context is no longer required, destroy it with `omega_search_destroy_context`.
+
 ## Checkpoints
 
 ## Byte Transforms
