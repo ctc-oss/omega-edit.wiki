@@ -1,1 +1,172 @@
+## What it is
+
 Ωedit is a back-end system for building editor front-ends.  Ωedit has a C/C++ library, a Scala and C++ gRPC server, and a TypeScript gRPC client that can operate over HTTP/2 or Unix Domain Sockets (UDS).  Ωedit handles all the editing bookkeeping and file I/O allowing the front-end to focus on presentation.  The front-end application creates one or more viewports that are subscribed to.  Desired changes are then sent to the local Ωedit client, which communicates changes to the server, which then sends them into the library.  Changes that affect the subscribed viewport(s) are then communicated back to the server, then over to the client, and then to the front-end which renders the data in the affected viewports.  These round trips are very fast and efficient (thousands of changes per second).  Such an architecture allows for efficient (in both time and space) editing of very large files.  Ωedit does not load the file being edited in memory, instead it keeps track of the changes, and can compute the changes for any given data segment or viewport on the fly.  This allows you to page through the data with the edits applied, or have several viewports into the data all being kept up to date with changes being made.
+
+## The basics
+
+### Sessions
+
+```c
+// declared in edit.h
+
+omega_session_t *omega_edit_create_session(const char *file_path, omega_session_event_cbk_t cbk,
+                                           void *user_data_ptr, int32_t event_interest);
+```
+
+All editing is done using an Ωedit session.  When a session is created, it can be populated with the contents of an existing file, or it can be created empty.  A callback function and a pointer to user data can be registered at creation time, which will be called when desired session events take place.  What is returned is an opaque session pointer that will be needed for many of the other functions in Ωedit.
+
+### Viewports
+
+```c
+// declared in edit.h
+
+omega_viewport_t *omega_edit_create_viewport(omega_session_t *session_ptr, int64_t offset,
+                                             int64_t capacity, int is_floating,
+                                             omega_viewport_event_cbk_t cbk, void *user_data_ptr,
+                                             int32_t event_interest);
+```
+
+Viewports are used to view data in an associated editing session.  Viewports begin a given offset in the session data and viewports have an associated capacity defined at creation time.  If the viewport is floating, that means that inserts and deletes that occur before this viewport's offset will change its offset.  For example, if the viewport starts at offset 10, and a single-byte delete happens at offset 5, then the viewport's offset will be adjusted to offset 9, and similarly if say 3 bytes are inserted at offset 7, then the viewport's offset will be adjusted to 3 plus its current offset.  If the viewport is not floating, then its offset is fixed and will therefore not be affected by inserts and deletes that occur before this viewport's offset, but instead the viewport data itself will move.  For example, if 3 bytes are deleted before the viewport offset, then the data in the viewport will shift to the left by 3 bytes, and if 4 bytes are inserted before the viewport offset, then the data in the viewport will shift to the right by 4 bytes.  Changes that happen to data in the viewport or after the viewport do not affect the viewport offset.  Like with sessions, viewports also take callback functions, a pointer to user data, which will be called when desired viewport events take place.  When data is retrieved from a viewport, that data is the most current state of that data (e.g., all editing changes have been applied) at the time of the retrieval.  If a change is made that effects a viewport's data or offset, a VIEWPORT_EVT_UPDATED event is generated and interested viewport callbacks are called, allowing the application to refresh its effected viewports to keep them up to date.  Unaffected viewports have not changed, and therefore do not need to be refreshed.  What is returned is an opaque viewport pointer which is used by many other functions in Ωedit, most of which reside in viewport.h.  Viewport memory is managed by the associated session, so if the session is destroyed, so are all of the associated viewports.  If a session is still needed, but an associated viewport is no longer needed, the viewport can, and should be, destroyed explicitly.
+
+## Basic Editing
+
+### Delete
+
+```c
+// declared in edit.h
+
+int64_t omega_edit_delete(omega_session_t *session_ptr, int64_t offset, int64_t length);
+```
+
+To delete some number of bytes from a session, call `omega_edit_delete` with a session pointer, the offset to begin deleting bytes from, and a number of bytes to delete.  What is returned is a positive change serial number, or zero if the delete failed.
+
+### Insert
+
+```c
+// declared in edit.h
+
+int64_t omega_edit_insert_bytes(omega_session_t *session_ptr, int64_t offset, const omega_byte_t *bytes, int64_t length);
+```
+
+To insert byte data into a session, call `omega_edit_delete` with a session pointer, the offset to insert the bytes at, then a pointer to the bytes, and the number of bytes being pointed to.  What is returned is a positive change serial number, or zero if the insert failed.
+
+### Overwrite
+
+```c
+// declared in edit.h
+
+int64_t omega_edit_overwrite_bytes(omega_session_t *session_ptr, int64_t offset, const omega_byte_t *bytes, int64_t length);
+```
+
+To overwrite byte data in a session, call `omega_edit_overwrite_bytes` with a session pointer, the offset to overwrite bytes at, then a pointer to the bytes, and the number of bytes being pointed to.  What is returned is a positive change serial number, or zero if the overwrite failed.
+
+## Saving
+
+```c
+// declared in edit.h
+
+int omega_edit_save(omega_session_t *session_ptr, const char *file_path, int overwrite, char *saved_file_path);
+```
+
+To save the edited data in a session to a file, call `omega_edit_save` with the session to save, and a file path.  If the file exists, and overwrite is non-zero, then the file will be overwritten.  If the overwritten file is the same as the file being edited by the session, then the session is reset (changes and redos are cleared and the session is now using the new file content for editing).  If the file exists and overwrite is zero, then save will create a new _incremented_ filename stored in `saved_file_path` (must be able to accommodate FILENAME_MAX bytes).  Zero is returned on success and non-zero otherwise.
+
+## Putting The Basics Together
+
+There are several example programs in `src/examples` that demonstrate many of the capabilities of Ωedit.  Included are 2 simple examples of doing basic editing, one is a C program using the Ωedit C API and the other is a C++ program using the Ωedit `stl_string_adapter.hpp`.  The 2 simple examples are included below for reference.
+
+### C
+
+```c
+// See src/examples/simple_c.c
+
+#include <omega_edit.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+void vpt_change_cbk(const omega_viewport_t *viewport_ptr, omega_viewport_event_t viewport_event,
+                    const omega_change_t *change_ptr) {
+    switch (viewport_event) {
+        case VIEWPORT_EVT_CREATE:
+        case VIEWPORT_EVT_EDIT: {
+            char change_kind = (change_ptr) ? omega_change_get_kind_as_char(change_ptr) : 'R';
+            fprintf(stdout, "%c: [%s]\n", change_kind, omega_viewport_get_data(viewport_ptr));
+            break;
+        }
+        default:
+            abort();
+            break;
+    }
+}
+
+int main() {
+    omega_session_t *session_ptr = omega_edit_create_session(NULL, NULL, NULL, 0);
+    omega_edit_create_viewport(session_ptr, 0, 100, 0, vpt_change_cbk, NULL, VIEWPORT_EVT_CREATE | VIEWPORT_EVT_EDIT);
+    omega_edit_insert(session_ptr, 0, "Hello Weird!!!!", 0);
+    omega_edit_overwrite(session_ptr, 7, "orl", 0);
+    omega_edit_delete(session_ptr, 11, 3);
+    omega_edit_save(session_ptr, "hello.txt", 1, NULL);
+    omega_edit_destroy_session(session_ptr);
+    return 0;
+}
+```
+
+### C++
+
+```c++
+// See src/examples/simple.cpp
+
+#include <iostream>
+#include <omega_edit/stl_string_adaptor.hpp>
+
+using namespace std;
+
+inline void vpt_change_cbk(const omega_viewport_t *viewport_ptr, omega_viewport_event_t viewport_event,
+                           const omega_change_t *change_ptr) {
+    switch (viewport_event) {
+        case VIEWPORT_EVT_CREATE:
+        case VIEWPORT_EVT_EDIT: {
+            char change_kind = (change_ptr) ? omega_change_get_kind_as_char(change_ptr) : 'R';
+            clog << change_kind << ": [" << omega_viewport_get_string(viewport_ptr) << "]" << endl;
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+int main() {
+    const auto session_ptr = omega_edit_create_session(nullptr, nullptr, nullptr, 0);
+    omega_edit_create_viewport(session_ptr, 0, 100, 0, vpt_change_cbk, nullptr,
+                               VIEWPORT_EVT_CREATE | VIEWPORT_EVT_EDIT);
+    omega_edit_insert_string(session_ptr, 0, "Hello Weird!!!!");
+    omega_edit_overwrite_string(session_ptr, 7, "orl");
+    omega_edit_delete(session_ptr, 11, 3);
+    omega_edit_save(session_ptr, "hello.txt", 0, nullptr);
+    omega_edit_destroy_session(session_ptr);
+    return 0;
+}
+```
+
+## Additional Editing Capabilities
+
+### Undo
+
+### Redo
+
+### Clear
+
+## Search
+
+## Checkpoints
+
+## Byte Transforms
+
+## Integration Beyond C/C++
+
+### Scala
+
+### Remote Procedure Call (RPC)
+
+#### TypeScript
+
+## Testing
