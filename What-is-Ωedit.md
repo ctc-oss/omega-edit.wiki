@@ -68,6 +68,12 @@ int omega_edit_save(omega_session_t *session_ptr, const char *file_path, int ove
 
 To save the edited data in a session to a file, call `omega_edit_save` with the session to save, and a file path.  If the file exists, and overwrite is non-zero, then the file will be overwritten.  If the overwritten file is the same as the file being edited by the session, then the session is reset (changes and redos are cleared and the session is now using the new file content for editing).  If the file exists and overwrite is zero, then save will create a new _incremented_ filename stored in `saved_file_path` (must be able to accommodate FILENAME_MAX bytes).  Zero is returned on success and non-zero otherwise.
 
+## Event Callbacks
+
+### Session
+
+### Viewports
+
 ## Putting The Basics Together
 
 There are several example programs in `src/examples` that demonstrate many of the capabilities of Ωedit.  Included are 2 simple examples of doing basic editing, one is a C program using the Ωedit C API and the other is a C++ program using the Ωedit `stl_string_adapter.hpp`.  The 2 simple examples are included below for reference.
@@ -82,11 +88,13 @@ There are several example programs in `src/examples` that demonstrate many of th
 #include <stdlib.h>
 
 void vpt_change_cbk(const omega_viewport_t *viewport_ptr, omega_viewport_event_t viewport_event,
-                    const omega_change_t *change_ptr) {
+                    const void *viewport_event_ptr) {
     switch (viewport_event) {
         case VIEWPORT_EVT_CREATE:
         case VIEWPORT_EVT_EDIT: {
-            char change_kind = (change_ptr) ? omega_change_get_kind_as_char(change_ptr) : 'R';
+            char change_kind = viewport_event_ptr
+                                       ? omega_change_get_kind_as_char((const omega_change_t *) (viewport_event_ptr))
+                                       : 'R';
             fprintf(stdout, "%c: [%s]\n", change_kind, omega_viewport_get_data(viewport_ptr));
             break;
         }
@@ -119,11 +127,14 @@ int main() {
 using namespace std;
 
 inline void vpt_change_cbk(const omega_viewport_t *viewport_ptr, omega_viewport_event_t viewport_event,
-                           const omega_change_t *change_ptr) {
+                           const void *viewport_event_ptr) {
     switch (viewport_event) {
         case VIEWPORT_EVT_CREATE:
         case VIEWPORT_EVT_EDIT: {
-            char change_kind = (change_ptr) ? omega_change_get_kind_as_char(change_ptr) : 'R';
+            char change_kind = (viewport_event_ptr)
+                                       ? omega_change_get_kind_as_char(
+                                                 reinterpret_cast<const omega_change_t *>(viewport_event_ptr))
+                                       : 'R';
             clog << change_kind << ": [" << omega_viewport_get_string(viewport_ptr) << "]" << endl;
             break;
         }
