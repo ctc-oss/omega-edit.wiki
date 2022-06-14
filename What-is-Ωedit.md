@@ -70,9 +70,30 @@ To save the edited data in a session to a file, call `omega_edit_save` with the 
 
 ## Event Callbacks
 
-### Session
+### Sessions
+
+| Event                          | Description                                                     | session_event_ptr |
+| :----------------------------- | :-------------------------------------------------------------- | :---------------- |
+| SESSION_EVT_CREATE             | Occurs when the session is successfully created                 | _not used_        |
+| SESSION_EVT_EDIT               | Occurs when the session has successfully processed an edit      | omega_change_t    |
+| SESSION_EVT_UNDO               | Occurs when the session has successfully processed an undo      | omega_change_t    |
+| SESSION_EVT_CLEAR              | Occurs when the session has successfully processed a clear      | _not used_        |
+| SESSION_EVT_TRANSFORM          | Occurs when the session has successfully processed a transform  | _not used_        |
+| SESSION_EVT_CREATE_CHECKPOINT  | Occurs when the session has successfully created a checkpoint   | _not used_        |
+| SESSION_EVT_DESTROY_CHECKPOINT | Occurs when the session has successfully destroyed a checkpoint | _not used_        |
+| SESSION_EVT_SAVE               | Occurs when the session has been successfully saved             | _not used_        |
+| SESSION_EVT_ACCEPTING_CHANGE   | Occurs when the session's change acceptance has been toggled    | _not used_        |
 
 ### Viewports
+
+| Event                  | Description                                      | viewport_event_ptr |
+| :--------------------- | :----------------------------------------------- | :----------------- |
+| VIEWPORT_EVT_CREATE    | Occurs when the viewport is successfully created | _not used_         |
+| VIEWPORT_EVT_EDIT      | Occurs when an edit affects the viewport         | omega_change_t     |
+| VIEWPORT_EVT_UNDO      | Occurs when an undo affects the viewport         | omega_change_t     |
+| VIEWPORT_EVT_CLEAR     | Occurs when a clear affects the viewport         | _not used_         |
+| VIEWPORT_EVT_TRANSFORM | Occurs when a transform affects the viewport     | _not used_         |
+| VIEWPORT_EVT_UPDATED   | Occurs when the viewport itself has been updated | _not used_         |
 
 ## Putting The Basics Together
 
