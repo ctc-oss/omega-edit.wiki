@@ -6,7 +6,6 @@
 
 ```c
 // declared in edit.h
-
 omega_session_t *omega_edit_create_session(const char *file_path, omega_session_event_cbk_t cbk,
                                            void *user_data_ptr, int32_t event_interest);
 ```
@@ -17,7 +16,6 @@ All editing is done using an Ωedit session.  When a session is created, it can 
 
 ```c
 // declared in edit.h
-
 omega_viewport_t *omega_edit_create_viewport(omega_session_t *session_ptr, int64_t offset,
                                              int64_t capacity, int is_floating,
                                              omega_viewport_event_cbk_t cbk, void *user_data_ptr,
@@ -32,7 +30,6 @@ Viewports are used to view data in an associated editing session.  Viewports beg
 
 ```c
 // declared in edit.h
-
 int64_t omega_edit_delete(omega_session_t *session_ptr, int64_t offset, int64_t length);
 ```
 
@@ -42,7 +39,6 @@ To delete some number of bytes from a session, call `omega_edit_delete` with a s
 
 ```c
 // declared in edit.h
-
 int64_t omega_edit_insert_bytes(omega_session_t *session_ptr, int64_t offset, const omega_byte_t *bytes, int64_t length);
 ```
 
@@ -52,7 +48,6 @@ To insert byte data into a session, call `omega_edit_delete` with a session poin
 
 ```c
 // declared in edit.h
-
 int64_t omega_edit_overwrite_bytes(omega_session_t *session_ptr, int64_t offset, const omega_byte_t *bytes, int64_t length);
 ```
 
@@ -62,7 +57,6 @@ To overwrite byte data in a session, call `omega_edit_overwrite_bytes` with a se
 
 ```c
 // declared in edit.h
-
 int omega_edit_save(omega_session_t *session_ptr, const char *file_path, int overwrite, char *saved_file_path);
 ```
 
@@ -70,7 +64,11 @@ To save the edited data in a session to a file, call `omega_edit_save` with the 
 
 ## Event Callbacks
 
+The Ωedit library uses callbacks to inform the application of events of interest.  Events that trigger callbacks are listed below.  The event void pointer can be cast to point to an object associated with the event.  For example, a SESSION_EVT_EDIT event callback can have its session_event_ptr cast as a const omega_change_t * so the callback can get details on the change that caused the SESSION_EVT_EDIT.  If the event pointer is not used, it will be set to NULL when sent to the callback function.  If there is interest in only certain events, the desired events are or'ed together.  If all events are desired, the macro ALL_EVENTS can be used, and conversely if no events are desired, use NULL (in C) or nullptr (in C++) for the callback, and set the event interest to NO_EVENTS.
+
 ### Sessions
+
+The table below are the session-level events that will generate a callback if the session creator has expressed interest in the event taking place.  
 
 | Event                          | Description                                                     | session_event_ptr |
 | :----------------------------- | :-------------------------------------------------------------- | :---------------- |
@@ -82,9 +80,12 @@ To save the edited data in a session to a file, call `omega_edit_save` with the 
 | SESSION_EVT_CREATE_CHECKPOINT  | Occurs when the session has successfully created a checkpoint   | _not used_        |
 | SESSION_EVT_DESTROY_CHECKPOINT | Occurs when the session has successfully destroyed a checkpoint | _not used_        |
 | SESSION_EVT_SAVE               | Occurs when the session has been successfully saved             | _not used_        |
-| SESSION_EVT_ACCEPTING_CHANGE   | Occurs when the session's change acceptance has been toggled    | _not used_        |
+| SESSION_EVT_CHANGES_PAUSED     | Occurs when the session changes have been paused                | _not used_        |
+| SESSION_EVT_CHANGES_RESUMED    | Occurs when the session changes have been resumed               | _not used_        |
 
 ### Viewports
+
+The table below are the viewport-level events that will generate a callback if the viewport creator has expressed interest in the event taking place. 
 
 | Event                  | Description                                      | viewport_event_ptr |
 | :--------------------- | :----------------------------------------------- | :----------------- |
@@ -102,7 +103,9 @@ There are several example programs in `src/examples` that demonstrate many of th
 ### C
 
 ```c
+//
 // See src/examples/simple_c.c
+//
 
 #include <omega_edit.h>
 #include <stdio.h>
@@ -140,7 +143,9 @@ int main() {
 ### C++
 
 ```c++
+//
 // See src/examples/simple.cpp
+//
 
 #include <iostream>
 #include <omega_edit/stl_string_adaptor.hpp>
@@ -166,8 +171,7 @@ inline void vpt_change_cbk(const omega_viewport_t *viewport_ptr, omega_viewport_
 
 int main() {
     const auto session_ptr = omega_edit_create_session(nullptr, nullptr, nullptr, NO_EVENTS);
-    omega_edit_create_viewport(session_ptr, 0, 100, 0, vpt_change_cbk, nullptr,
-                               VIEWPORT_EVT_CREATE | VIEWPORT_EVT_EDIT);
+    omega_edit_create_viewport(session_ptr, 0, 100, 0, vpt_change_cbk, nullptr, VIEWPORT_EVT_CREATE | VIEWPORT_EVT_EDIT);
     omega_edit_insert_string(session_ptr, 0, "Hello Weird!!!!");
     omega_edit_overwrite_string(session_ptr, 7, "orl");
     omega_edit_delete(session_ptr, 11, 3);
@@ -183,7 +187,6 @@ int main() {
 
 ```c
 // declared in edit.h
-
 int omega_edit_clear_changes(omega_session_t *session_ptr);
 ```
 
@@ -193,7 +196,6 @@ To clear all changes made to a session, call `omega_edit_clear_changes` with the
 
 ```c
 // declared in edit.h
-
 int64_t omega_edit_undo_last_change(omega_session_t *session_ptr);
 ```
 
@@ -203,7 +205,6 @@ To undo the last change to a session, call `omega_edit_undo_last_change` with th
 
 ```c
 // declared in edit.h
-
 int64_t omega_edit_redo_last_undo(omega_session_t *session_ptr);
 ```
 
@@ -213,7 +214,6 @@ To redo the last undone change to a session, call `omega_edit_redo_last_undo` wi
 
 ```c
 // declared in search.h
-
 omega_search_context_t *
 omega_search_create_context_bytes(const omega_session_t *session_ptr, const omega_byte_t *pattern,
                                   int64_t pattern_length, int64_t session_offset, int64_t session_length,
@@ -224,18 +224,95 @@ To search a segment of data in a session for a byte pattern, first create a sear
 
 ## Checkpoints
 
+```c
+// declared in edit.h
+int omega_edit_create_checkpoint(omega_session_t *session_ptr, char const *checkpoint_directory);
+int omega_edit_destroy_last_checkpoint(omega_session_t *session_ptr);
+```
+
+In Ωedit, checkpoints create a file on disk with all the current changes made, and the change and redo stacks are pushed into a checkpoint stack.  After the checkpoint, changes and undos made to these changes are put into new stacks.  Checkpoints can be used in circumstances where changes would take up a large amount of memory, so we make those large change to a checkpoint file, then continue making changes from that new baseline.  This allows keeping the change history and the ability to do undos in tact, trading storage space for memory efficiency.  Checkpoints can be created and destroyed explicitly by the user, or they may be required by the library (as is the case with applying byte transforms).  If a checkpoint is destroyed, session state returns to where it was just prior to the checkpoint creation (this is also known as "rollback").  Transactional editing systems could potentially be built using Ωedit's checkpointing capabilities.
+
 ## Byte Transforms
+
+```c
+// declared in utility.h
+typedef omega_byte_t (*omega_util_byte_transform_t)(omega_byte_t, void *user_data);
+
+// declared in edit.h
+int omega_edit_apply_transform(omega_session_t *session_ptr, omega_util_byte_transform_t transform,
+                               void *user_data_ptr, int64_t offset, int64_t length,
+                               char const *checkpoint_directory);
+```
+
+The Ωedit library has support for pluggable byte transforms with the capability of changing every byte in session or large segments thereof.  To handle possibly very large changes, checkpoints are used for memory efficiency.  For example, if all the ascii alphabetic characters in a session should be upper case, we can write that code in C++ as follows:
+
+```c++
+// define to_upper transform
+omega_byte_t to_upper(omega_byte_t byte, void *) { return toupper(byte); }
+
+...
+
+// apply the transform to bytes in a session (0 length means all bytes after the given offset), with a checkpoint file written in the ./checkpoints directory
+omega_edit_apply_transform(session_ptr, to_lower, nullptr, 0, 0, "./checkpoints"));
+```
+
+For another more involved example, suppose a configurable bit mask is to be applied to a specific segment of bytes in a session:
+
+```c++
+// define a mask info struct
+typedef struct mask_info_struct {
+    omega_byte_t mask;
+    omega_mask_kind_t mask_kind;
+} mask_info_t;
+
+// define a byte mask transform
+omega_byte_t byte_mask_transform(omega_byte_t byte, void *user_data_ptr) {
+    const auto mask_info_ptr = reinterpret_cast<mask_info_t *>(user_data_ptr);
+    // see omega_util_mask_byte in utility.h
+    return omega_util_mask_byte(byte, mask_info_ptr->mask, mask_info_ptr->mask_kind);
+}
+
+...
+
+// create and configure mask info
+mask_info_t mask_info;
+mask_info.mask_kind = MASK_XOR;
+mask_info.mask = 0xFF;
+
+// apply the transform to 26 bytes, starting at offset 10, with a checkpoint file written in the ./checkpoints directory
+omega_edit_apply_transform(session_ptr, byte_mask_transform, &mask_info, 10, 26, "./checkpoints")
+```
 
 # Integration Beyond C/C++
 
+The choice to implement the Ωedit library using a C API was made to maximize integration possibilities across programming languages, operating systems, and hardware platforms.
+
 ## Scala
+
+Ωedit includes Scala bindings for integration with JVM servers and applications.  The Scala bindings are used to implement a Scala RPC server. 
 
 ## Remote Procedure Call (RPC)
 
+### Servers
+
+For maximum deployment flexibility and loose coupled integrations Ωedit comes with two RPC servers, one implemented in C++, and another implemented in Scala.
+
+### Client
+
+Ωedit includes a TypeScript RPC client to make it easy to extend JavaScript or TypeScript backed editors (like Visual Studio Code).  The extension can start up an Ωedit RPC server, and interact with the server using the Ωedit TypeScript client.
+
 ### Services
+
+The Ωedit RPC services are efficiently implemented using gRPC (https://grpc.io) and the services are defined using Google protocol buffers.  RPC services are defined in src/rpc/protos/omega_edit.proto, from which stub code for the servers and client are generated.  Server stubs are implemented in C++ (in src/rpc/server/cpp) and in Scala (in src/rpc/server/scala) and client stubs are implemented in TypeScript (in src/rpc/client/ts).
 
 #### Event Streams
 
-### TypeScript
+gRPC uses HTTP/2, which among other benefits, provides single and bidirectional streaming.  Ωedit uses two single directional streams to stream session and viewport event information from the server to the client.
 
 # Testing
+
+## Library Testing
+
+## RPC Server Testing
+
+## RPC Client Testing
