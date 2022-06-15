@@ -230,7 +230,7 @@ int omega_edit_create_checkpoint(omega_session_t *session_ptr, char const *check
 int omega_edit_destroy_last_checkpoint(omega_session_t *session_ptr);
 ```
 
-In Ωedit, checkpoints create a file on disk with all the current changes made, and the change and redo stacks are pushed into a checkpoint stack.  After the checkpoint, changes and undos made to these changes are put into new stacks.  Checkpoints can be used in circumstances where changes would take up a large amount of memory, so we make those large change to a checkpoint file, then continue making changes from that new baseline.  This allows keeping the change history and the ability to do undos in tact, trading storage space for memory efficiency.  Checkpoints can be created and destroyed explicitly by the user, or they may be required by the library (as is the case with applying byte transforms).  If a checkpoint is destroyed, session state returns to where it was just prior to the checkpoint creation (this is also known as "rollback").  Transactional editing systems could potentially be built using Ωedit's checkpointing capabilities.
+In Ωedit, checkpoints create a file on disk with all the current changes made, and the change and redo stacks are pushed into a checkpoint stack.  After the checkpoint, changes and undos made to these changes are put into new stacks.  Checkpoints can be used in circumstances where changes would take up a large amount of memory, so we make those large change to a checkpoint file, then continue making changes from that new baseline.  This allows keeping the change history and the ability to do undos in tact, trading storage space for memory efficiency.  Checkpoints can be created using `omega_edit_create_checkpoint` and destroyed using `omega_edit_destroy_last_checkpoint` explicitly by the user, or they may be required by the library (as is the case with applying byte transforms).  If a checkpoint is destroyed, session state returns to where it was just prior to the checkpoint creation (this is also known as "rollback").  Transactional editing systems could potentially be built using Ωedit's checkpointing capabilities.
 
 ## Byte Transforms
 
@@ -303,16 +303,30 @@ For maximum deployment flexibility and loose coupled integrations Ωedit comes w
 
 ### Services
 
-The Ωedit RPC services are efficiently implemented using gRPC (https://grpc.io) and the services are defined using Google protocol buffers.  RPC services are defined in src/rpc/protos/omega_edit.proto, from which stub code for the servers and client are generated.  Server stubs are implemented in C++ (in src/rpc/server/cpp) and in Scala (in src/rpc/server/scala) and client stubs are implemented in TypeScript (in src/rpc/client/ts).
+The Ωedit RPC services are efficiently implemented using gRPC (https://grpc.io). The RPC services and messages are defined using Google protocol buffers, in `src/rpc/protos/omega_edit.proto`, from which stub code for the servers and client are generated.  Server stubs are generated and implemented in C++ (in `src/rpc/server/cpp`) and in Scala (in `src/rpc/server/scala`) and client stubs are generated and implemented in TypeScript (in `src/rpc/client/ts`).
 
 #### Event Streams
 
-gRPC uses HTTP/2, which among other benefits, provides single and bidirectional streaming.  Ωedit uses two single directional streams to stream session and viewport event information from the server to the client.
+gRPC uses HTTP/2, which among other benefits, provides single and bidirectional streaming.  Ωedit uses two single directional streams to stream session, and viewport event information, from the server to the client.
 
 # Testing
 
+Ωedit is implemented in layers.  First there is the library, written in C/C++.  Layered on top of that is the Scala bindings.  From the Scala bindings, the RPC server is implemented.  Finally, there is the TypeScript RPC client, that uses the Scala RPC server, that is built using the Scala bindings, that uses the C/C++ library.  As an alternative, there is also the C++ RPC server that links against the C/C++ library that the TypeScript RPC client can use.  These layers provide several opportunities for testing.
+
 ## Library Testing
+
+The Ωedit C/C++ library is tested using Catch2.  The test code is in `src/tests/integration/omega_test.cpp`.  This test suite is run in myriad static and shared configurations using cmake's `ctest` tool and test configurations found in `src/test/CMakeLists.txt`.
+
+## Scala Binding Testing
+
+Scala bindings are tested using `sbt` and Scala BDD-style tests.
 
 ## RPC Server Testing
 
-## RPC Client Testing
+### C++ Server Testing
+
+The C++ RPC server is tested by building and running the server_test application (code is in /src/rpc/tests/server_test.cpp).
+
+## TypeScript RPC Client Testing
+
+The Ωedit TypeScript RPC client is tested using `npm test`, which execute mocha tests defined in `src/rpc/client/ts/tests/specs/client.spec.ts`.  The client can interact with either the Scala or C++ RPC server.
