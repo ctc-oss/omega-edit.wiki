@@ -232,6 +232,10 @@ To search a segment of data in a session for a byte pattern, first create a sear
 
 ## Remote Procedure Call (RPC)
 
+### Services
+
+#### Event Streams
+
 ### TypeScript
 
 # Testing
