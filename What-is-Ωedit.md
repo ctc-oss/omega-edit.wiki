@@ -53,6 +53,8 @@ int64_t omega_edit_overwrite_bytes(omega_session_t *session_ptr, int64_t offset,
 
 To overwrite byte data in a session, call `omega_edit_overwrite_bytes` with a session pointer, the offset to overwrite bytes at, then a pointer to the bytes, and the number of bytes being pointed to.  What is returned is a positive change serial number, or zero if the overwrite failed.
 
+### Pause Editing
+
 ## Saving
 
 ```c
@@ -95,6 +97,8 @@ The table below are the viewport-level events that will generate a callback if t
 | VIEWPORT_EVT_CLEAR     | Occurs when a clear affects the viewport         | _not used_         |
 | VIEWPORT_EVT_TRANSFORM | Occurs when a transform affects the viewport     | _not used_         |
 | VIEWPORT_EVT_UPDATED   | Occurs when the viewport itself has been updated | _not used_         |
+
+#### Pausing Viewport Events
 
 ## Putting The Basics Together
 
@@ -282,6 +286,8 @@ mask_info.mask = 0xFF;
 // apply the transform to 26 bytes, starting at offset 10, with a checkpoint file written in the ./checkpoints directory
 omega_edit_apply_transform(session_ptr, byte_mask_transform, &mask_info, 10, 26, "./checkpoints")
 ```
+
+## Metrics
 
 # Integration Beyond C/C++
 
