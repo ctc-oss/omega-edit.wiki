@@ -291,6 +291,17 @@ A full, but simple, example of applying uppercase and lowercase transforms in an
 
 ## Metrics
 
+During the course of editing and testing, there are several helpful metrics that are available in the library and in the RPC services.  The available metrics are listed in the table below.
+
+| RPC CountKind         | C/C++ Library Function                | Description                                        |
+| :-------------------- | :------------------------------------ | :------------------------------------------------- |
+| COUNT_FILE_SIZE       | omega_session_get_computed_file_size  | computed file size in bytes                        |
+| COUNT_CHANGES         | omega_session_get_num_changes         | number of active changes                           |
+| COUNT_UNDOS           | omega_session_get_num_undone_changes  | number of undone changes eligible for being redone |
+| COUNT_VIEWPORTS       | omega_session_get_num_viewports       | number of active viewports                         |
+| COUNT_CHECKPOINTS     | omega_session_get_num_checkpoints     | number of session checkpoints                      |
+| COUNT_SEARCH_CONTEXTS | omega_session_get_num_search_contexts | number of active search contexts                   |
+
 # Integration Beyond C/C++
 
 The choice to implement the Ωedit library using a C API was made to maximize integration possibilities across programming languages, operating systems, and hardware platforms.
