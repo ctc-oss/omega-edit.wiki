@@ -248,7 +248,7 @@ int omega_edit_apply_transform(omega_session_t *session_ptr, omega_util_byte_tra
                                char const *checkpoint_directory);
 ```
 
-The Ωedit library has support for pluggable byte transforms with the capability of changing every byte in session or large segments thereof.  To handle possibly very large changes, checkpoints are used for memory efficiency.  For example, if all the ascii alphabetic characters in a session should be upper case, we can write that code in C++ as follows:
+The Ωedit library has support for pluggable byte transforms with the capability of changing every byte in a session or large segments thereof.  To handle possibly very large changes, checkpoints are used for memory efficiency.  For example, if all the ascii alphabetic characters in a session should be upper case, we can write that code in C++ as follows:
 
 ```c++
 // define to_upper transform
@@ -286,6 +286,8 @@ mask_info.mask = 0xFF;
 // apply the transform to 26 bytes, starting at offset 10, with a checkpoint file written in the ./checkpoints directory
 omega_edit_apply_transform(session_ptr, byte_mask_transform, &mask_info, 10, 26, "./checkpoints")
 ```
+
+A full, but simple, example of applying uppercase and lowercase transforms in an editing session can be found in `src/examples/transform.c`.
 
 ## Metrics
 
