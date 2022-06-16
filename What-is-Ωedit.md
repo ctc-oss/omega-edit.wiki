@@ -53,7 +53,18 @@ int64_t omega_edit_overwrite_bytes(omega_session_t *session_ptr, int64_t offset,
 
 To overwrite byte data in a session, call `omega_edit_overwrite_bytes` with a session pointer, the offset to overwrite bytes at, then a pointer to the bytes, and the number of bytes being pointed to.  What is returned is a positive change serial number, or zero if the overwrite failed.
 
-### Pause Editing
+### Pause And Resume Session Data Changes
+
+There are certain times when an application may need to explicitly suspend session data changes for a period of time.
+
+```c
+// declared in session.h
+int omega_session_changes_paused(const omega_session_t *session_ptr);
+void omega_session_pause_changes(omega_session_t *session_ptr);
+void omega_session_resume_changes(omega_session_t *session_ptr);
+```
+
+Call `omega_session_pause_changes` with the desired session to pause changes being made to the session data (e.g., inserts, deletes, overwrites, undo, redo, and transforms).  Call `omega_session_resume_changes` on the paused session to allow session data changes to resume.  Call `omega_session_changes_paused` to determine if session data changes are paused or not.
 
 ## Saving
 
