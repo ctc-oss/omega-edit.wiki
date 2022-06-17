@@ -111,6 +111,17 @@ The table below are the viewport-level events that will generate a callback if t
 
 #### Pausing Viewport Events
 
+There may be times when viewport events need to be paused for some amount of time.
+
+```c
+// declared in session.h
+int omega_session_viewport_event_callbacks_paused(const omega_session_t *session_ptr);
+void omega_session_pause_viewport_event_callbacks(omega_session_t *session_ptr);
+void omega_session_resume_viewport_event_callbacks(omega_session_t *session_ptr);
+```
+
+To pause viewport events from being generated, call `omega_session_pause_viewport_event_callbacks` with the desired session, and then to resume the callbacks, call `omega_session_resume_viewport_event_callbacks` with the same session.  Call `omega_session_viewport_event_callbacks_paused` to determine if the session's viewport callbacks are paused or not.  For example when doing search and replace, as implemented in `src/examples/replace.cpp`, viewport events are paused when the original search pattern is deleted, then events are resumed before the replacement string is inserted.  If viewport events are paused for the delete, then resumed before the insert, then the viewport refreshes just once for each replacement, showing the pattern being immediately replaced with the replacement string, rather than the delete of the pattern and the insert of the replacement.
+
 ## Putting The Basics Together
 
 There are several example programs in `src/examples` that demonstrate many of the capabilities of Ωedit.  Included are 2 simple examples of doing basic editing, one is a C program using the Ωedit C API and the other is a C++ program using the Ωedit `stl_string_adapter.hpp`.  The 2 simple examples are included below for reference.
