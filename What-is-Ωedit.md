@@ -64,7 +64,7 @@ void omega_session_pause_changes(omega_session_t *session_ptr);
 void omega_session_resume_changes(omega_session_t *session_ptr);
 ```
 
-Call `omega_session_pause_changes` with the desired session to pause changes being made to the session data (e.g., inserts, deletes, overwrites, undo, redo, and transforms).  When session changes are paused, the change ID returned from insert, delete, overwrite, undo, and redo will be 0, and for transform, -1 will be returned.  Call `omega_session_resume_changes` on the paused session to allow session data changes to resume.  Call `omega_session_changes_paused` to determine if session data changes are paused or not.
+Call `omega_session_pause_changes` with the desired session to pause changes being made to the session data (e.g., inserts, deletes, overwrites, undo, redo, and transforms).  When session changes are paused, the session is essentially "read only", the change ID returned from insert, delete, overwrite, undo, and redo will be 0, and for transform, -1 will be returned.  Call `omega_session_resume_changes` on the paused session to allow session data changes to resume.  Call `omega_session_changes_paused` to determine if session data changes are paused or not.
 
 ## Saving
 
