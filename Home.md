@@ -22,7 +22,7 @@ While the model is not publicly exposed, it is useful for context.
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-object-model" src="https://user-images.githubusercontent.com/2205472/176591122-1a1c1965-8628-4851-a8bf-6980c41a9763.png">
+<img width="900" alt="omega-edit-object-model" src="https://user-images.githubusercontent.com/2205472/176591122-1a1c1965-8628-4851-a8bf-6980c41a9763.png">
 </p>
 </div>
 
@@ -32,7 +32,7 @@ Changes are tracked in changes stack (Last In, First Out (LIFO)) where new chang
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-session" src="https://user-images.githubusercontent.com/2205472/176588511-71ef444a-7c64-4ba9-b7b0-b6af02888cd4.png">
+<img width="900" alt="omega-edit-session" src="https://user-images.githubusercontent.com/2205472/176588511-71ef444a-7c64-4ba9-b7b0-b6af02888cd4.png">
 </p>
 </div>
 
@@ -52,13 +52,13 @@ When a session is created, it can be populated with the contents of an existing 
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-initial-read" src="https://user-images.githubusercontent.com/2205472/176591535-f306eec8-9df2-465b-a62c-d1c867930720.png">
+<img width="900" alt="omega-edit-initial-read" src="https://user-images.githubusercontent.com/2205472/176591535-f306eec8-9df2-465b-a62c-d1c867930720.png">
 </p>
 </div>
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-change" src="https://user-images.githubusercontent.com/2205472/176591667-9fe8820c-c6c4-4059-84b6-8704995de94f.png">
+<img width="900" alt="omega-edit-change" src="https://user-images.githubusercontent.com/2205472/176591667-9fe8820c-c6c4-4059-84b6-8704995de94f.png">
 </p>
 </div>
 
@@ -66,7 +66,7 @@ When a session is created, it can be populated with the contents of an existing 
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-delete" src="https://user-images.githubusercontent.com/2205472/176591892-f2ac9900-4a35-4837-b2ab-7a41dc5df433.png">
+<img width="900" alt="omega-edit-delete" src="https://user-images.githubusercontent.com/2205472/176591892-f2ac9900-4a35-4837-b2ab-7a41dc5df433.png">
 </p>
 </div>
 
@@ -81,7 +81,7 @@ To delete some number of bytes from a session, call `omega_edit_delete` with a s
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-insert" src="https://user-images.githubusercontent.com/2205472/176592073-18d5d17e-a46e-4ad3-93d4-95443cf7f963.png">
+<img width="900" alt="omega-edit-insert" src="https://user-images.githubusercontent.com/2205472/176592073-18d5d17e-a46e-4ad3-93d4-95443cf7f963.png">
 </p>
 </div>
 
@@ -96,7 +96,7 @@ To insert byte data into a session, call `omega_edit_delete` with a session poin
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-overwrite" src="https://user-images.githubusercontent.com/2205472/176592225-8144e6cb-0e90-4497-b845-ddfb6791a85c.png">
+<img width="900" alt="omega-edit-overwrite" src="https://user-images.githubusercontent.com/2205472/176592225-8144e6cb-0e90-4497-b845-ddfb6791a85c.png">
 </p>
 </div>
 
@@ -124,7 +124,7 @@ Call `omega_session_pause_changes` with the desired session to pause changes bei
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-saving" src="https://user-images.githubusercontent.com/2205472/176592490-c08f27ab-f095-4696-b284-b62c2ce99128.png">
+<img width="900" alt="omega-edit-saving" src="https://user-images.githubusercontent.com/2205472/176592490-c08f27ab-f095-4696-b284-b62c2ce99128.png">
 </p>
 </div>
 
@@ -139,7 +139,7 @@ To save the edited data in a session to a file, call `omega_edit_save` with the 
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-viewport" src="https://user-images.githubusercontent.com/2205472/176588932-0248f38b-14a8-455e-b3cf-175ef947f817.png">
+<img width="900" alt="omega-edit-viewport" src="https://user-images.githubusercontent.com/2205472/176588932-0248f38b-14a8-455e-b3cf-175ef947f817.png">
 </p>
 </div>
 
@@ -147,7 +147,7 @@ Viewports are used to view data in an associated editing session.  A viewport ob
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-viewport-population" src="https://user-images.githubusercontent.com/2205472/176592733-3e1ee1dd-8808-4f1b-8add-be1bb7d604f0.png">
+<img width="900" alt="omega-edit-viewport-population" src="https://user-images.githubusercontent.com/2205472/176592733-3e1ee1dd-8808-4f1b-8add-be1bb7d604f0.png">
 </p>
 </div>
 
@@ -297,7 +297,7 @@ int main() {
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-undo-redo-transform" src="https://user-images.githubusercontent.com/2205472/176590411-c1adbb4f-94ee-4117-8088-56d908224f0f.png">
+<img width="900" alt="omega-edit-undo-redo-transform" src="https://user-images.githubusercontent.com/2205472/176590411-c1adbb4f-94ee-4117-8088-56d908224f0f.png">
 </p>
 </div>
 
@@ -344,7 +344,7 @@ To search a segment of data in a session for a byte pattern, first create a sear
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-checkpoints" src="https://user-images.githubusercontent.com/2205472/176589310-64d5c96d-e8f3-4ee6-9e99-a173eafb2cc9.png">
+<img width="900" alt="omega-edit-checkpoints" src="https://user-images.githubusercontent.com/2205472/176589310-64d5c96d-e8f3-4ee6-9e99-a173eafb2cc9.png">
 </p>
 </div>
 
