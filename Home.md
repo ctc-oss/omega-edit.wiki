@@ -8,7 +8,7 @@
 
 <div align="center">
 <p>
-<img width="800" alt="omega-edit-architecture" src="https://user-images.githubusercontent.com/2205472/176532866-d98e2881-4c31-4ee0-8966-e167f7bfe122.png">
+<img width="900" alt="omega-edit-architecture" src="https://user-images.githubusercontent.com/2205472/176532866-d98e2881-4c31-4ee0-8966-e167f7bfe122.png">
 </p>
 </div>
 
