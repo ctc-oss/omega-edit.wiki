@@ -1,14 +1,36 @@
+<div align="center">
+<img width="200" alt="omega-edit logo" src="https://user-images.githubusercontent.com/2205472/176587848-b0ea0f29-030c-4b1b-b9e6-77342bf1d10d.png">
+</div>
+
 # Introduction
 
 Ωedit is a back-end system for building editor front-ends.
 
+<div align="center">
+<p>
 <img width="800" alt="omega-edit-architecture" src="https://user-images.githubusercontent.com/2205472/176532866-d98e2881-4c31-4ee0-8966-e167f7bfe122.png">
+</p>
+</div>
 
 Ωedit has a native library (written in C/C++), Scala bindings, choice of a Scala or C++ RPC (Remote Procedure Call) server, and a TypeScript RPC client that can operate over HTTP/2 or Unix Domain Sockets (UDS).  Ωedit handles all the editing bookkeeping and file I/O allowing the front-end to focus on presentation.  The front-end application creates one or more viewports that are subscribed to.  Desired changes are then sent to the local Ωedit client, which communicates changes to the server, which then sends them into the library.  Changes that affect the subscribed viewport(s) are then communicated back to the server, then over to the client, and then to the front-end which renders the data in the affected viewports.  These round trips are very fast and efficient (thousands of changes per second).  Such an architecture allows for efficient (in both time and space) editing of very large files.  Ωedit does not load the file being edited in memory, instead it keeps track of the changes, and can compute the changes for any given data segment or viewport on demand.  This allows paging through the data with the edits applied, or have several viewports into the data all being kept up to date with affecting changes being made.
 
 # The Basics
 
+## Omega Edit Model
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-object-model" src="https://user-images.githubusercontent.com/2205472/176591122-1a1c1965-8628-4851-a8bf-6980c41a9763.png">
+</p>
+</div>
+
 ## Sessions
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-session" src="https://user-images.githubusercontent.com/2205472/176588511-71ef444a-7c64-4ba9-b7b0-b6af02888cd4.png">
+</p>
+</div>
 
 ```c
 // declared in edit.h
@@ -19,6 +41,18 @@ omega_session_t *omega_edit_create_session(const char *file_path, omega_session_
 All editing is done using an Ωedit session.  When a session is created, it can be populated with the contents of an existing file, or it can be created empty.  A callback function and a pointer to user data can be registered at creation time, which will be called when desired session events take place.  What is returned is an opaque session pointer that will be needed for many of the other functions in Ωedit.
 
 ## Viewports
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-viewport" src="https://user-images.githubusercontent.com/2205472/176588932-0248f38b-14a8-455e-b3cf-175ef947f817.png">
+</p>
+</div>
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-viewport-population" src="https://user-images.githubusercontent.com/2205472/176592733-3e1ee1dd-8808-4f1b-8add-be1bb7d604f0.png">
+</p>
+</div>
 
 ```c
 // declared in edit.h
@@ -32,7 +66,27 @@ Viewports are used to view data in an associated editing session.  Viewports beg
 
 ## Basic Editing
 
+### Initial Read
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-initial-read" src="https://user-images.githubusercontent.com/2205472/176591535-f306eec8-9df2-465b-a62c-d1c867930720.png">
+</p>
+</div>
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-change" src="https://user-images.githubusercontent.com/2205472/176591667-9fe8820c-c6c4-4059-84b6-8704995de94f.png">
+</p>
+</div>
+
 ### Delete
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-delete" src="https://user-images.githubusercontent.com/2205472/176591892-f2ac9900-4a35-4837-b2ab-7a41dc5df433.png">
+</p>
+</div>
 
 ```c
 // declared in edit.h
@@ -43,6 +97,12 @@ To delete some number of bytes from a session, call `omega_edit_delete` with a s
 
 ### Insert
 
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-insert" src="https://user-images.githubusercontent.com/2205472/176592073-18d5d17e-a46e-4ad3-93d4-95443cf7f963.png">
+</p>
+</div>
+
 ```c
 // declared in edit.h
 int64_t omega_edit_insert_bytes(omega_session_t *session_ptr, int64_t offset, const omega_byte_t *bytes, int64_t length);
@@ -51,6 +111,12 @@ int64_t omega_edit_insert_bytes(omega_session_t *session_ptr, int64_t offset, co
 To insert byte data into a session, call `omega_edit_delete` with a session pointer, the offset to insert the bytes at, then a pointer to the bytes, and the number of bytes being pointed to.  What is returned is a positive change serial number, or zero if the insert failed.
 
 ### Overwrite
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-overwrite" src="https://user-images.githubusercontent.com/2205472/176592225-8144e6cb-0e90-4497-b845-ddfb6791a85c.png">
+</p>
+</div>
 
 ```c
 // declared in edit.h
@@ -73,6 +139,12 @@ void omega_session_resume_changes(omega_session_t *session_ptr);
 Call `omega_session_pause_changes` with the desired session to pause changes being made to the session data (e.g., inserts, deletes, overwrites, undo, redo, and transforms).  When session changes are paused, the session is essentially "read only", the change ID returned from insert, delete, overwrite, undo, and redo will be 0, and for transform, -1 will be returned.  Call `omega_session_resume_changes` on the paused session to allow session data changes to resume.  Call `omega_session_changes_paused` to determine if session data changes are paused or not.
 
 ## Saving
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-saving" src="https://user-images.githubusercontent.com/2205472/176592490-c08f27ab-f095-4696-b284-b62c2ce99128.png">
+</p>
+</div>
 
 ```c
 // declared in edit.h
@@ -215,14 +287,11 @@ int main() {
 
 ## Additional Editing Capabilities
 
-### Clear
-
-```c
-// declared in edit.h
-int omega_edit_clear_changes(omega_session_t *session_ptr);
-```
-
-To clear all changes made to a session, call `omega_edit_clear_changes` with the session to clear all changes from.  Zero is returned on success or non-zero on failure.
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-undo-redo-transform" src="https://user-images.githubusercontent.com/2205472/176590411-c1adbb4f-94ee-4117-8088-56d908224f0f.png">
+</p>
+</div>
 
 ### Undo
 
@@ -242,6 +311,15 @@ int64_t omega_edit_redo_last_undo(omega_session_t *session_ptr);
 
 To redo the last undone change to a session, call `omega_edit_redo_last_undo` with a session to redo the last undo.  What is returned is the positive serial number of the redone change if successful, and zero otherwise.
 
+### Clear
+
+```c
+// declared in edit.h
+int omega_edit_clear_changes(omega_session_t *session_ptr);
+```
+
+To clear all changes made to a session, call `omega_edit_clear_changes` with the session to clear all changes from.  Zero is returned on success or non-zero on failure.
+
 ## Search
 
 ```c
@@ -256,13 +334,19 @@ To search a segment of data in a session for a byte pattern, first create a sear
 
 ## Checkpoints
 
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-checkpoints" src="https://user-images.githubusercontent.com/2205472/176589310-64d5c96d-e8f3-4ee6-9e99-a173eafb2cc9.png">
+</p>
+</div>
+
 ```c
 // declared in edit.h
 int omega_edit_create_checkpoint(omega_session_t *session_ptr, char const *checkpoint_directory);
 int omega_edit_destroy_last_checkpoint(omega_session_t *session_ptr);
 ```
 
-In Ωedit, checkpoints create a file on disk with all the current changes made, and the change and redo stacks are pushed into a checkpoint stack.  After the checkpoint, changes and undos made to these changes are put into new stacks.  Checkpoints can be used in circumstances where changes would take up a large amount of memory, so we make those large change to a checkpoint file, then continue making changes from that new baseline.  This allows keeping the change history and the ability to do undos in tact, trading storage space for memory efficiency.  Checkpoints can be created using `omega_edit_create_checkpoint` and destroyed using `omega_edit_destroy_last_checkpoint` explicitly by the user, or they may be required by the library (as is the case with applying byte transforms).  If a checkpoint is destroyed, session state returns to where it was just prior to the checkpoint creation (this is also known as "rollback").  Transactional editing systems could potentially be built using Ωedit's checkpointing capabilities.
+In Ωedit, checkpoints create a file on disk with all the current changes made, and the change and redo stacks are pushed into a checkpoint stack.  After the checkpoint, changes and undos made to these changes are put into new stacks.  Checkpoints can be used in circumstances where changes would take up a large amount of memory, so we make those large changes to a checkpoint file, then continue making changes from that new baseline (see Byte Transforms).  This allows keeping the change history and the ability to do undos in tact, trading storage space for memory efficiency.  Checkpoints can be created using `omega_edit_create_checkpoint` and destroyed using `omega_edit_destroy_last_checkpoint` explicitly by the user, or they may be required by the library (as is the case with applying byte transforms).  If a checkpoint is destroyed, session state returns to where it was just prior to the checkpoint creation (this is also known as "rollback").  Transactional editing systems could potentially be built using Ωedit's checkpointing capabilities.
 
 ## Byte Transforms
 
@@ -271,9 +355,8 @@ In Ωedit, checkpoints create a file on disk with all the current changes made, 
 typedef omega_byte_t (*omega_util_byte_transform_t)(omega_byte_t, void *user_data);
 
 // declared in edit.h
-int omega_edit_apply_transform(omega_session_t *session_ptr, omega_util_byte_transform_t transform,
-                               void *user_data_ptr, int64_t offset, int64_t length,
-                               char const *checkpoint_directory);
+int omega_edit_apply_transform(omega_session_t *session_ptr, omega_util_byte_transform_t transform, void *user_data_ptr,
+                               int64_t offset, int64_t length, char const *checkpoint_directory);
 ```
 
 The Ωedit library has support for pluggable byte transforms with the capability of changing every byte in a session or large segments thereof.  To handle possibly very large changes, checkpoints are used for memory efficiency.  For example, if all the ascii alphabetic characters in a session should be upper case, we can write that code in C++ as follows:
