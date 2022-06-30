@@ -46,32 +46,6 @@ omega_session_t *omega_edit_create_session(const char *file_path, omega_session_
 
 When a session is created, it can be populated with the contents of an existing file, or it can be created empty.  A callback function and a pointer to user data can be registered at creation time, which will be called when desired events take place in the session.  What is returned is an opaque session pointer to the session object that will be needed for many of the other functions in Ωedit.
 
-## Viewports
-
-<div align="center">
-<p>
-<img width="800" alt="omega-edit-viewport" src="https://user-images.githubusercontent.com/2205472/176588932-0248f38b-14a8-455e-b3cf-175ef947f817.png">
-</p>
-</div>
-
-Viewports are used to view data in an associated editing session.  A viewport object contains a data segment, which contains information about the capacity and location of the segment, and if it's floating, the offset adjustment.  The data in the data segment is materialized on demand, such as when a change affects the data in the viewport.  Miscellaneous objects include a pointer to the controlling session, and items for handling viewport events and event interest.  This depiction below shows how the data segment is materialized from the model segments in the associated session.
-
-<div align="center">
-<p>
-<img width="800" alt="omega-edit-viewport-population" src="https://user-images.githubusercontent.com/2205472/176592733-3e1ee1dd-8808-4f1b-8add-be1bb7d604f0.png">
-</p>
-</div>
-
-```c
-// declared in edit.h
-omega_viewport_t *omega_edit_create_viewport(omega_session_t *session_ptr, int64_t offset,
-                                             int64_t capacity, int is_floating,
-                                             omega_viewport_event_cbk_t cbk, void *user_data_ptr,
-                                             int32_t event_interest);
-```
-
-Viewports are created and managed in the session.  Viewports begin a given offset in the session data and viewports have an associated capacity defined at creation time.  If the viewport is floating, that means that inserts and deletes that occur before this viewport's offset will change its offset.  For example, if the viewport starts at offset 10, and a single-byte delete happens at offset 5, then the viewport's offset will be adjusted to offset 9, and similarly if say 3 bytes are inserted at offset 7, then the viewport's offset will be adjusted to 3 plus its current offset.  If the viewport is not floating, then its offset is fixed and will therefore not be affected by inserts and deletes that occur before this viewport's offset, but instead the viewport data itself will move.  For example, if 3 bytes are deleted before the viewport offset, then the data in the viewport will shift to the left by 3 bytes, and if 4 bytes are inserted before the viewport offset, then the data in the viewport will shift to the right by 4 bytes.  Changes that happen to data in the viewport or after the viewport do not affect the viewport offset.  Like with sessions, viewports also take callback functions, a pointer to user data, which will be called when desired viewport events take place.  When data is retrieved from a viewport, that data is the most current state of that data (e.g., all editing changes have been applied) at the time of the retrieval.  If a change is made that effects a viewport's data or offset, a VIEWPORT_EVT_UPDATED event is generated and interested viewport callbacks are called, allowing the application to refresh its effected viewports to keep them up to date.  Unaffected viewports have not changed, and therefore do not need to be refreshed.  What is returned is an opaque viewport pointer which is used by many other functions in Ωedit, most of which reside in viewport.h.  The viewport is managed by the associated session, so if the session is destroyed, so are all of the associated viewports.  If a session is still needed, but an associated viewport is no longer needed, the viewport can, and should be, destroyed explicitly.
-
 ## Basic Editing
 
 ### Initial Read
@@ -160,6 +134,32 @@ int omega_edit_save(omega_session_t *session_ptr, const char *file_path, int ove
 ```
 
 To save the edited data in a session to a file, call `omega_edit_save` with the session to save, and a file path.  If the file exists, and overwrite is non-zero, then the file will be overwritten.  If the overwritten file is the same as the file being edited by the session, then the session is reset (changes and redos are cleared and the session is now using the new file content for editing).  If the file exists and overwrite is zero, then save will create a new _incremented_ filename stored in `saved_file_path` (must be able to accommodate FILENAME_MAX bytes).  Zero is returned on success and non-zero otherwise.
+
+## Viewports
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-viewport" src="https://user-images.githubusercontent.com/2205472/176588932-0248f38b-14a8-455e-b3cf-175ef947f817.png">
+</p>
+</div>
+
+Viewports are used to view data in an associated editing session.  A viewport object contains a data segment, which contains information about the capacity and location of the segment, and if it's floating, the offset adjustment.  The data in the data segment is materialized on demand, such as when a change affects the data in the viewport.  Miscellaneous objects include a pointer to the controlling session, and items for handling viewport events and event interest.  This depiction below shows how the data segment is materialized from the model segments in the associated session.
+
+<div align="center">
+<p>
+<img width="800" alt="omega-edit-viewport-population" src="https://user-images.githubusercontent.com/2205472/176592733-3e1ee1dd-8808-4f1b-8add-be1bb7d604f0.png">
+</p>
+</div>
+
+```c
+// declared in edit.h
+omega_viewport_t *omega_edit_create_viewport(omega_session_t *session_ptr, int64_t offset,
+                                             int64_t capacity, int is_floating,
+                                             omega_viewport_event_cbk_t cbk, void *user_data_ptr,
+                                             int32_t event_interest);
+```
+
+Viewports are created and managed in the session.  Viewports begin a given offset in the session data and viewports have an associated capacity defined at creation time.  If the viewport is floating, that means that inserts and deletes that occur before this viewport's offset will change its offset.  For example, if the viewport starts at offset 10, and a single-byte delete happens at offset 5, then the viewport's offset will be adjusted to offset 9, and similarly if say 3 bytes are inserted at offset 7, then the viewport's offset will be adjusted to 3 plus its current offset.  If the viewport is not floating, then its offset is fixed and will therefore not be affected by inserts and deletes that occur before this viewport's offset, but instead the viewport data itself will move.  For example, if 3 bytes are deleted before the viewport offset, then the data in the viewport will shift to the left by 3 bytes, and if 4 bytes are inserted before the viewport offset, then the data in the viewport will shift to the right by 4 bytes.  Changes that happen to data in the viewport or after the viewport do not affect the viewport offset.  Like with sessions, viewports also take callback functions, a pointer to user data, which will be called when desired viewport events take place.  When data is retrieved from a viewport, that data is the most current state of that data (e.g., all editing changes have been applied) at the time of the retrieval.  If a change is made that effects a viewport's data or offset, a VIEWPORT_EVT_UPDATED event is generated and interested viewport callbacks are called, allowing the application to refresh its effected viewports to keep them up to date.  Unaffected viewports have not changed, and therefore do not need to be refreshed.  What is returned is an opaque viewport pointer which is used by many other functions in Ωedit, most of which reside in viewport.h.  The viewport is managed by the associated session, so if the session is destroyed, so are all of the associated viewports.  If a session is still needed, but an associated viewport is no longer needed, the viewport can, and should be, destroyed explicitly.
 
 ## Event Callbacks
 
