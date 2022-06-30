@@ -36,6 +36,8 @@ Changes are tracked in changes stack (Last In, First Out (LIFO)) where new chang
 </p>
 </div>
 
+Sessions represent the editing session and manage all the objects used in Ωedit.  When a session is destroyed, so are all of its associated objects (e.g., models, viewports, and search contexts).  Sessions control the model stack and the associated viewports.  Other miscellaneous objects include items needed for event handling and event interest, session flags (e.g., state of various pauses), num change adjustments needed for change ID bookkeeping when checkpoints are used (more than one model is in the model stack), and search contexts for search context lifecycle management. 
+
 ```c
 // declared in edit.h
 omega_session_t *omega_edit_create_session(const char *file_path, omega_session_event_cbk_t cbk,
