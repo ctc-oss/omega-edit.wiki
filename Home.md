@@ -2,7 +2,7 @@
 <img width="200" alt="omega-edit logo" src="https://user-images.githubusercontent.com/2205472/176587848-b0ea0f29-030c-4b1b-b9e6-77342bf1d10d.png">
 </div>
 
-# Introduction
+# Introduction to Ωedit
 
 Ωedit is a back-end system for building editor front-ends.
 
