@@ -178,7 +178,7 @@ The table below are the session-level events that will generate a callback if th
 | SESSION_EVT_TRANSFORM          | Occurs when the session has successfully processed a transform  | _not used_        |
 | SESSION_EVT_CREATE_CHECKPOINT  | Occurs when the session has successfully created a checkpoint   | _not used_        |
 | SESSION_EVT_DESTROY_CHECKPOINT | Occurs when the session has successfully destroyed a checkpoint | _not used_        |
-| SESSION_EVT_SAVE               | Occurs when the session has been successfully saved             | const char *      |
+| SESSION_EVT_SAVE               | Occurs when the session has been successfully saved to file     | const char *      |
 | SESSION_EVT_CHANGES_PAUSED     | Occurs when the session changes have been paused                | _not used_        |
 | SESSION_EVT_CHANGES_RESUMED    | Occurs when the session changes have been resumed               | _not used_        |
 | SESSION_EVT_CREATE_VIEWPORT    | Occurs when the session has successfully created a viewport     | omega_viewport_t  |
