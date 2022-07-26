@@ -14,4 +14,4 @@ To create a published release, follow these steps:
 
 1. Create a pull request (PR) with these 4 files.  When the PR is merged, be sure to include `[node_publish]` in the commit message.
 
-1. Tag the main repo with a tag in the form `v#.#.#`.
+1. Once merged, tag the main repo with a tag in the form `v#.#.#`.
