@@ -16,7 +16,7 @@
 
 # The Basics
 
-## Omega Edit Model
+## Ωedit Model
 
 While the model is not publicly exposed, it is useful for context.
 
