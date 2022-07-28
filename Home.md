@@ -451,6 +451,8 @@ gRPC uses HTTP/2, which among other benefits, provides single and bidirectional 
 
 # Testing
 
+<img width="528" alt="Screen Shot 2022-07-28 at 18 53 01" src="https://user-images.githubusercontent.com/2205472/181651699-72aa8ae6-07cd-47c6-89d1-57dd6851fdf1.png">
+
 Ωedit is implemented in layers.  First there is the library, written in C/C++.  Layered on top of that is the Scala bindings.  From the Scala bindings, the RPC server is implemented.  Finally, there is the TypeScript RPC client, that uses the Scala RPC server, that is built using the Scala bindings, that uses the C/C++ library.  As an alternative, there is also the C++ RPC server that links against the C/C++ library that the TypeScript RPC client can use.  These layers provide several opportunities for testing.
 
 ## Library Testing
