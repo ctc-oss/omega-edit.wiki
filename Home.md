@@ -26,7 +26,7 @@ While the model is not publicly exposed, it is useful for context.
 </p>
 </div>
 
-Changes are tracked in changes stack (Last In, First Out (LIFO)) where new changes are pushed onto the top/front of the stack.  The model has another stack that holds changes that are undone.  More details on how this works are provided in the Additional Editing Capabilities section.  As changes are processed, the model segments are updated.  The model segments represent the edited state of the file mathematically (model segments don't actually hold any of the data in memory).  Details for how the model segments are computed are provided in the Basic Editing section.  The model has read access to the underlying file being edited, which is required for materializing the data (populating a data segment with data) needed for saving and updating viewports.
+Changes are tracked in the changes stack (Last In, First Out (LIFO)) where new changes are pushed onto the top/front of the stack.  The model has another stack that holds changes that are undone.  More details on how the stacks work are provided in the Additional Editing Capabilities section.  As changes are processed, the model segments are updated.  The model segments represent the edited state of the file mathematically (model segments don't actually hold any of the data in memory).  Details for how the model segments are computed are provided in the Basic Editing section.  The model has read access to the underlying file being edited, which is required for materializing the data (populating a data segment with data) needed for saving and updating viewports.
 
 ## Sessions
 
