@@ -12,7 +12,7 @@
 </p>
 </div>
 
-Ωedit has a native library (written in C/C++), Scala bindings, choice of a Scala or C++ RPC (Remote Procedure Call) server, and a TypeScript RPC client that can operate over HTTP/2 or Unix Domain Sockets (UDS).  Ωedit handles all the editing bookkeeping and file I/O allowing the front-end to focus on presentation.  The front-end application creates one or more viewports that are subscribed to.  Desired changes are then sent to the local Ωedit client, which communicates changes to the server, which then sends them into the library.  Changes that affect the subscribed viewport(s) are then communicated back to the server, then over to the client, and then to the front-end which renders the data in the affected viewports.  These round trips are very fast and efficient (thousands of changes per second).  Such an architecture allows for efficient (in both time and space) editing of very large files.  Ωedit does not load the file being edited in memory, instead it keeps track of the changes, and can compute the changes for any given data segment or viewport on demand.  This allows paging through the data with the edits applied, or have several viewports into the data all being kept up to date with affecting changes being made.
+Ωedit has a native library (written in C/C++), Scala bindings, a Scala Remote Procedure Call (RPC) server, and a TypeScript RPC client that can operate over HTTP/2 or Unix Domain Sockets (UDS).  Ωedit handles the editing bookkeeping and file I/O allowing the front-end to focus on presentation.  The front-end application creates one or more viewports that are subscribed to.  Desired changes are then sent to the local Ωedit client, which communicates changes to the server, which then sends them into the library.  Changes that affect the subscribed viewport(s) are communicated to the server, then to the client, and finally to the front-end which renders the data in the affected viewports.  These round trips are fast and efficient (thousands of changes per second).  This architecture allows for efficient (in both time and space) editing of very large files.  Ωedit does not load the file being edited in memory, instead it keeps track of the changes, and can compute the changes for any given data segment or viewport on demand.  This allows paging through the data with the edits applied, or have several viewports into the data all being kept up to date with affecting changes being made.
 
 # The Basics
 
@@ -433,17 +433,17 @@ The choice to implement the Ωedit library using a C API was made to maximize in
 
 ## Remote Procedure Call (RPC)
 
-### Servers
+### Server
 
-For maximum deployment flexibility and loose coupled integrations Ωedit comes with two RPC servers, one implemented in C++, and another implemented in Scala.
+For maximum deployment flexibility and loose coupled integrations Ωedit comes an RPC server implemented in Scala that runs on a Java Virtual Machine (JVM).
 
 ### Client
 
-Ωedit includes a TypeScript RPC client to make it easy to extend JavaScript or TypeScript backed editors (like Visual Studio Code).  The extension can start up an Ωedit RPC server, and interact with the server using the Ωedit TypeScript client.
+Ωedit includes a TypeScript RPC client to make it easy to extend JavaScript or TypeScript backed editors (like Visual Studio Code).  The extension can start up the Ωedit RPC server, and interact with the server using the Ωedit TypeScript client.
 
 ### Services
 
-The Ωedit RPC services are efficiently implemented using gRPC (https://grpc.io). The RPC services and messages are defined using Google protocol buffers, in `src/rpc/protos/omega_edit.proto`, from which stub code for the servers and client are generated.  Server stubs are generated and implemented in C++ (in `src/rpc/server/cpp`) and in Scala (in `src/rpc/server/scala`) and client stubs are generated and implemented in TypeScript (in `src/rpc/client/ts`).
+The Ωedit RPC services are efficiently implemented using gRPC (https://grpc.io). The RPC services and messages are defined using Google protocol buffers, in `src/rpc/protos/omega_edit.proto`, from which stub code for the servers and client are generated.  Server stubs are generated and implemented in Scala (in `src/rpc/server/scala`) and client stubs are generated and implemented in TypeScript (in `src/rpc/client/ts`).
 
 #### Event Streams
 
@@ -453,22 +453,16 @@ gRPC uses HTTP/2, which among other benefits, provides single and bidirectional 
 
 <img width="528" alt="Screen Shot 2022-07-28 at 18 53 01" src="https://user-images.githubusercontent.com/2205472/181651699-72aa8ae6-07cd-47c6-89d1-57dd6851fdf1.png">
 
-Ωedit is implemented in layers.  First there is the library, written in C/C++.  Layered on top of that is the Scala bindings.  From the Scala bindings, the RPC server is implemented.  Finally, there is the TypeScript RPC client, that uses the Scala RPC server, that is built using the Scala bindings, that uses the C/C++ library.  As an alternative, there is also the C++ RPC server that links against the C/C++ library that the TypeScript RPC client can use.  These layers provide several opportunities for testing.
+Ωedit is implemented in layers.  First there is the library, written in C/C++.  Layered on top of that is the Scala bindings.  From the Scala bindings, the RPC server is implemented.  Finally, there is the TypeScript RPC client, that uses the Scala RPC server, that is built using the Scala bindings, that uses the C/C++ library.  These layers provide several opportunities for testing.
 
 ## Library Testing
 
 The Ωedit C/C++ library is tested using Catch2.  The test code is in `src/tests/integration/omega_test.cpp`.  This test suite is run in myriad static and shared configurations using cmake's `ctest` tool and test configurations found in `src/test/CMakeLists.txt`.
 
-## Scala Binding Testing
+## Scala Binding and RPC Server Testing
 
-Scala bindings are tested using `sbt` and Scala BDD-style tests.
-
-## RPC Server Testing
-
-### C++ Server Testing
-
-The C++ RPC server is tested by building and running the server_test application (code is in /src/rpc/tests/server_test.cpp).
+The Scala bindings and RPC server are tested using `sbt` and Scala BDD-style tests.
 
 ## TypeScript RPC Client Testing
 
-The Ωedit TypeScript RPC client is tested using `npm test`, which execute mocha tests defined in `src/rpc/client/ts/tests/specs/client.spec.ts`.  The client can interact with either the Scala or C++ RPC server.
+The Ωedit TypeScript RPC client is tested using `npm test`, which execute mocha tests defined in `src/rpc/client/ts/tests/specs/client.spec.ts`.  The client interacts with the Scala RPC server.
