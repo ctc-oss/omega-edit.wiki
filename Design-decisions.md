@@ -16,4 +16,4 @@ As a relatively simple C API, we want it to be accessible to different programmi
 
 ## RPC server/client
 
-Ωedit has a very efficient Remote Procedure Call (RPC) implementation for a server and client.  The RPC middleware handles threaded event subscriptions.  We selected gRPC as our RPC solution because it's fast, relatively safe (using protocol buffers for data transfer objects (DTO)), uses a simple RPC definition language, generates server and client boilerplate in a large number of modern languages, works bidirectionally over HTTP/2 or Unix Domain Sockets (UDS), is cross-platform, and Apache 2 licensed (FOSS).
+Ωedit has a very efficient Remote Procedure Call (RPC) implementation for a server and client.  The RPC middleware handles threaded event subscription streams.  We selected gRPC as our RPC solution because it's fast, relatively safe (using protocol buffers for data transfer objects (DTO)), uses a simple RPC definition language, generates server and client boilerplate in a large number of modern languages, works bidirectionally over HTTP/2 or Unix Domain Sockets (UDS), is cross-platform, and Apache 2 licensed (FOSS).
