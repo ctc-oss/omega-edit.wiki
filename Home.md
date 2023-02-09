@@ -330,7 +330,7 @@ To redo the last undone change to a session, call `omega_edit_redo_last_undo` wi
 int omega_edit_clear_changes(omega_session_t *session_ptr);
 ```
 
-To clear all changes made to a session, call `omega_edit_clear_changes` with the session to clear all changes from.  Zero is returned on success or non-zero on failure.
+To clear all changes made to a session, call `omega_edit_clear_changes` with the session to clear all changes and changes undone from.  Zero is returned on success or non-zero on failure.
 
 ## Search
 
