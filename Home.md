@@ -109,7 +109,7 @@ To overwrite byte data in a session, call `omega_edit_overwrite_bytes` with a se
 
 ### Pause And Resume Session Data Changes
 
-There are certain times when an application may need to explicitly suspend session data changes for a period of time.  For example, if the application needs to process the entire file, segment at a time.  In this scenario, data changes while such processing is taking place, would not be welcome.
+There are certain times when an application may need to explicitly suspend session data changes for a period of time.  For example, if the application needs to process the entire file, segment at a time.  In this scenario, data changes while such processing is taking place, would cause serious performance problems.
 
 ```c
 // declared in session.h
@@ -188,27 +188,29 @@ The table below are the session-level events that will generate a callback if th
 
 The table below are the viewport-level events that will generate a callback if the viewport creator has expressed interest in the event taking place. 
 
-| Event                  | Description                                       | viewport_event_ptr |
-| :--------------------- | :------------------------------------------------ | :----------------- |
-| VIEWPORT_EVT_CREATE    | Occurs when the viewport is successfully created  | _not used_         |
-| VIEWPORT_EVT_EDIT      | Occurs when an edit affects the viewport          | omega_change_t     |
-| VIEWPORT_EVT_UNDO      | Occurs when an undo affects the viewport          | omega_change_t     |
-| VIEWPORT_EVT_CLEAR     | Occurs when a clear affects the viewport          | _not used_         |
-| VIEWPORT_EVT_TRANSFORM | Occurs when a transform affects the viewport      | _not used_         |
-| VIEWPORT_EVT_MODIFY    | Occurs when the viewport itself has been modified | _not used_         |
+| Event                  | Description                                                               | viewport_event_ptr |
+| :--------------------- | :------------------------------------------------------------------------ | :----------------- |
+| VIEWPORT_EVT_CREATE    | Occurs when the viewport is successfully created                          | _not used_         |
+| VIEWPORT_EVT_EDIT      | Occurs when an edit affects the viewport                                  | omega_change_t     |
+| VIEWPORT_EVT_UNDO      | Occurs when an undo affects the viewport                                  | omega_change_t     |
+| VIEWPORT_EVT_CLEAR     | Occurs when a clear affects the viewport                                  | _not used_         |
+| VIEWPORT_EVT_TRANSFORM | Occurs when a transform affects the viewport                              | _not used_         |
+| VIEWPORT_EVT_MODIFY    | Occurs when the viewport itself has been modified                         | _not used_         |
+| VIEWPORT_EVT_CHANGES   | Occurs when the viewport has changes to its data from some other activity | _not used_         |
 
 #### Pausing Viewport Events
 
-There may be times when viewport events need to be paused for some amount of time.
+There may be times when viewport events need to be paused for some amount of time or activity.
 
 ```c
 // declared in session.h
 int omega_session_viewport_event_callbacks_paused(const omega_session_t *session_ptr);
 void omega_session_pause_viewport_event_callbacks(omega_session_t *session_ptr);
 void omega_session_resume_viewport_event_callbacks(omega_session_t *session_ptr);
+int omega_session_notify_viewports_of_changes(const omega_session_t *session_ptr);
 ```
 
-To pause viewport events from being generated, call `omega_session_pause_viewport_event_callbacks` with the desired session, and then to resume the callbacks, call `omega_session_resume_viewport_event_callbacks` with the same session.  Call `omega_session_viewport_event_callbacks_paused` to determine if the session's viewport callbacks are paused or not.  For example when doing search and replace, as implemented in `src/examples/replace.cpp`, viewport events are paused when the original search pattern is deleted, then events are resumed before the replacement string is inserted.  Viewport events are paused for the delete, then resumed before the insert, causing viewport refreshes to occur just once for each replacement, showing the pattern being immediately replaced with the replacement string, rather than showing the delete of the pattern followed by the insert of the replacement.
+To pause viewport events from being generated, call `omega_session_pause_viewport_event_callbacks` with the desired session, and then to resume the callbacks, call `omega_session_resume_viewport_event_callbacks` with the same session.  Call `omega_session_viewport_event_callbacks_paused` to determine if the session's viewport callbacks are paused or not.  For example when doing search and replace, as implemented in `src/examples/replace.cpp`, viewport events are paused when the original search pattern is deleted, then events are resumed before the replacement string is inserted.  Viewport events are paused for the delete, then resumed before the insert, causing viewport refreshes to occur just once for each replacement, showing the pattern being immediately replaced with the replacement string, rather than showing the delete of the pattern followed by the insert of the replacement.  It is recommended that bulk operations like replacing all pattens with another pattern that viewport events be paused before the bulk operation, then resumed after the bulk operation.  During the bulk operation viewport data might have been changed, so after resuming viewport events, call `omega_session_notify_viewports_of_changes` so that the updated data can be read from the changed viewports.
 
 ## Putting The Basics Together
 
