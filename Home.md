@@ -344,6 +344,19 @@ omega_search_create_context_bytes(const omega_session_t *session_ptr, const omeg
 
 To search a segment of data in a session for a byte pattern, first create a search context using the `omega_search_create_context_bytes` function.  The function takes the session to search, the byte pattern to search for, the byte pattern length, the session offset to start the search, then the number of bytes out from the given session offset to search, and finally if the search should be case insensitive or not (zero for case sensitive searching and non-zero otherwise).  What is returned is an opaque search context pointer that can be iterated over to find matches.  For a simple example, see `src/examples/search.cpp`, and to see how search and replace can be implemented, see `src/examples/replace.cpp`.  When the search context is no longer required, destroy it with `omega_search_destroy_context`.  Search context memory is managed by the associated session, so if the session is destroyed, so are all of the associated search contexts.
 
+## Transactions
+
+```c
+// declared in session.h
+int omega_session_begin_transaction(omega_session_t *session_ptr);
+int omega_session_end_transaction(omega_session_t *session_ptr);
+int omega_session_get_transaction_state(const omega_session_t *session_ptr);
+int64_t omega_session_get_num_change_transactions(const omega_session_t *session_ptr);
+int64_t omega_session_get_num_undone_change_transactions(const omega_session_t *session_ptr);
+```
+
+To bundle a series of edit operations together so that they can be undone / redone in a single undo or redo operation, call `omega_session_begin_transaction` before issuing the series of edit operations, then call `omega_session_end_transaction` to complete the transaction.  The single edits will still behave the same way as they do outside of a transaction, with the data being updated, events being generated and so on.  The number of transactions define the number of undos and redos available.  Individual changes outside of declared transactions are implicit transactions containing the single change.  If no transactions were used, the numbers returned from `omega_session_get_num_change_transactions` and `omega_session_get_num_undone_change_transactions` will be the number of changes in their respective stacks.  If there are transactions that bundle two or more changes, then `omega_session_get_num_change_transactions` and `omega_session_get_num_undone_change_transactions` will have counts that will be less than the change counts for their respective stacks.  Use transactions when a series of changes need to be undone and redone atomically (e.g., replace operations where the length of the data being replaced is different than the length of the replacement, so use a transaction containing a delete of the data being replaced, followed by an insert of the replacement data so that an undo undoes those 2 operations with a single undo call).
+
 ## Checkpoints
 
 <div align="center">
