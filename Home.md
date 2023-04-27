@@ -143,7 +143,7 @@ To save the edited data in a session to a file, call `omega_edit_save` with the 
 </p>
 </div>
 
-Viewports are used to view data in an associated editing session.  A viewport object contains a data segment, which contains information about the capacity and location of the segment, and if it's floating, the offset adjustment.  The data in the data segment is materialized on demand, such as when a change affects the data in the viewport.  Miscellaneous objects include a pointer to the controlling session, and items for handling viewport events and event interest.  This depiction below shows how the data segment is materialized from the model segments in the associated session.
+Viewports are used to view data in an associated editing session.  A viewport object contains a data segment, which contains information about the capacity and location of the segment, and if it's floating, the offset adjustment.  The data in the data segment is materialized on demand, such as when a change affects the data in the viewport, a segment is requested, or the session is being saved to a file.  Miscellaneous objects include a pointer to the controlling session, and items for handling viewport events and event interest.  This depiction below shows how the data segment is materialized from the model segments in the associated session.
 
 <div align="center">
 <p>
