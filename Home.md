@@ -2,9 +2,9 @@
 <img width="200" alt="omega-edit logo" src="https://user-images.githubusercontent.com/2205472/176587848-b0ea0f29-030c-4b1b-b9e6-77342bf1d10d.png">
 </div>
 
-# Introduction to Ωedit
+# Introduction to Ωedit™
 
-Ωedit is a back-end system for building editor front-ends.
+Ωedit™ is a back-end system for building editor front-ends.
 
 <div align="center">
 <p>
@@ -12,11 +12,11 @@
 </p>
 </div>
 
-Ωedit has a native library (written in C/C++), Scala bindings, a Scala Remote Procedure Call (RPC) server, and a TypeScript RPC client that uses HTTP/2 over TCP.  Ωedit handles the editing bookkeeping and file I/O allowing the front-end to focus on presentation details.  The front-end application creates one or more viewports that are subscribed to.  Desired changes are then sent to the local Ωedit client, which communicates changes to the server, which then sends them into the library.  Changes that affect the subscribed viewport(s) are communicated to the server, then to the client, and finally to the front-end which renders the data in the affected viewports.  These round trips are fast and efficient (thousands of changes per second).  This architecture allows for efficient (in both time and space) editing of very large files.  Ωedit does not load the file being edited in memory, instead it keeps track of the changes, and can compute the changes for any given data segment or viewport on demand.  This allows paging through the data with the edits applied, or have several viewports into the data all being kept up to date with all affecting changes being made.
+Ωedit™ has a native library (written in C/C++), Scala bindings, a Scala Remote Procedure Call (RPC) server, and a TypeScript RPC client that uses HTTP/2 over TCP.  Ωedit™ handles the editing bookkeeping and file I/O allowing the front-end to focus on presentation details.  The front-end application creates one or more viewports that are subscribed to.  Desired changes are then sent to the local Ωedit™ client, which communicates changes to the server, which then sends them into the library.  Changes that affect the subscribed viewport(s) are communicated to the server, then to the client, and finally to the front-end which renders the data in the affected viewports.  These round trips are fast and efficient (thousands of changes per second).  This architecture allows for efficient (in both time and space) editing of very large files.  Ωedit™ does not load the file being edited in memory, instead it keeps track of the changes, and can compute the changes for any given data segment or viewport on demand.  This allows paging through the data with the edits applied, or have several viewports into the data all being kept up to date with all affecting changes being made.
 
 # The Basics
 
-## Ωedit Model
+## Ωedit™ Model
 
 While the model is not publicly exposed, it is useful for context.
 
@@ -36,7 +36,7 @@ Changes are tracked in the changes stack (Last In, First Out (LIFO)) where new c
 </p>
 </div>
 
-All editing is done using an Ωedit session.  Sessions represent the editing session and manage all the objects used in Ωedit.  When a session is destroyed, so are all of its associated objects (e.g., models, viewports, and search contexts) and checkpoint files.  Sessions control the model stack and the associated viewports.  Other miscellaneous objects include items needed for event handling and event interest, session flags (e.g., transaction state, state of various pauses, etc.), num change adjustments needed for change ID bookkeeping when checkpoints are used (more than one model is in the model stack), and search contexts for search context lifecycle management. 
+All editing is done using an Ωedit™ session.  Sessions represent the editing session and manage all the objects used in Ωedit™.  When a session is destroyed, so are all of its associated objects (e.g., models, viewports, and search contexts) and checkpoint files.  Sessions control the model stack and the associated viewports.  Other miscellaneous objects include items needed for event handling and event interest, session flags (e.g., transaction state, state of various pauses, etc.), num change adjustments needed for change ID bookkeeping when checkpoints are used (more than one model is in the model stack), and search contexts for search context lifecycle management. 
 
 ```c
 // declared in edit.h
@@ -44,7 +44,7 @@ omega_session_t *omega_edit_create_session(const char *file_path, omega_session_
                                            void *user_data_ptr, int32_t event_interest);
 ```
 
-When a session is created, it can be populated with the contents of an existing file, or it can be created empty.  A callback function and a pointer to user data can be registered at creation time, which will be called when desired events take place in the session.  What is returned is an opaque session pointer to the session object that will be needed for many of the other functions in Ωedit.
+When a session is created, it can be populated with the contents of an existing file, or it can be created empty.  A callback function and a pointer to user data can be registered at creation time, which will be called when desired events take place in the session.  What is returned is an opaque session pointer to the session object that will be needed for many of the other functions in Ωedit™.
 
 ## Basic Editing
 
@@ -159,11 +159,11 @@ omega_viewport_t *omega_edit_create_viewport(omega_session_t *session_ptr, int64
                                              int32_t event_interest);
 ```
 
-Viewports are created and managed in the session.  Viewports begin a given offset in the session data and viewports have an associated capacity defined at creation time.  If the viewport is floating, that means that inserts and deletes that occur before this viewport's offset will change its offset.  For example, if the viewport starts at offset 10, and a single-byte delete happens at offset 5, then the viewport's offset will be adjusted to offset 9, and similarly if say 3 bytes are inserted at offset 7, then the viewport's offset will be adjusted to 3 plus its current offset.  If the viewport is not floating, then its offset is fixed and will therefore not be affected by inserts and deletes that occur before this viewport's offset, but instead the viewport data itself will move.  For example, if 3 bytes are deleted before the viewport offset, then the data in the viewport will shift to the left by 3 bytes, and if 4 bytes are inserted before the viewport offset, then the data in the viewport will shift to the right by 4 bytes.  Changes that happen to data in the viewport or after the viewport do not affect the viewport offset.  Like with sessions, viewports also take callback functions, a pointer to user data, which will be called when desired viewport events take place.  When data is retrieved from a viewport, that data is the most current state of that data (e.g., all editing changes have been applied) at the time of the retrieval.  If a modification is made to a viewport's configuration, a VIEWPORT_EVT_MODIFY event is generated and interested viewport callbacks are called, allowing the application to refresh modified viewports to keep them up to date.  Unaffected viewports have not changed, and therefore do not need to be refreshed.  What is returned is an opaque viewport pointer which is used by many other functions in Ωedit, most of which reside in viewport.h.  The viewport is managed by the associated session, so if the session is destroyed, so are all of the associated viewports.  If a session is still needed, but an associated viewport is no longer needed, the viewport can, and should be, destroyed explicitly.
+Viewports are created and managed in the session.  Viewports begin a given offset in the session data and viewports have an associated capacity defined at creation time.  If the viewport is floating, that means that inserts and deletes that occur before this viewport's offset will change its offset.  For example, if the viewport starts at offset 10, and a single-byte delete happens at offset 5, then the viewport's offset will be adjusted to offset 9, and similarly if say 3 bytes are inserted at offset 7, then the viewport's offset will be adjusted to 3 plus its current offset.  If the viewport is not floating, then its offset is fixed and will therefore not be affected by inserts and deletes that occur before this viewport's offset, but instead the viewport data itself will move.  For example, if 3 bytes are deleted before the viewport offset, then the data in the viewport will shift to the left by 3 bytes, and if 4 bytes are inserted before the viewport offset, then the data in the viewport will shift to the right by 4 bytes.  Changes that happen to data in the viewport or after the viewport do not affect the viewport offset.  Like with sessions, viewports also take callback functions, a pointer to user data, which will be called when desired viewport events take place.  When data is retrieved from a viewport, that data is the most current state of that data (e.g., all editing changes have been applied) at the time of the retrieval.  If a modification is made to a viewport's configuration, a VIEWPORT_EVT_MODIFY event is generated and interested viewport callbacks are called, allowing the application to refresh modified viewports to keep them up to date.  Unaffected viewports have not changed, and therefore do not need to be refreshed.  What is returned is an opaque viewport pointer which is used by many other functions in Ωedit™, most of which reside in viewport.h.  The viewport is managed by the associated session, so if the session is destroyed, so are all of the associated viewports.  If a session is still needed, but an associated viewport is no longer needed, the viewport can, and should be, destroyed explicitly.
 
 ## Event Callbacks
 
-The Ωedit library uses callbacks to inform the application of events of interest.  Events that trigger callbacks are listed below.  The event void pointer can be cast to point to an object associated with the event.  For example, a SESSION_EVT_EDIT event callback can have its session_event_ptr cast as a const omega_change_t * so the callback can get details on the change that caused the SESSION_EVT_EDIT.  If the event pointer is not used, it will be set to NULL when sent to the callback function.  If there is interest in only certain events, the desired events are or'ed together.  If all events are desired, the macro ALL_EVENTS can be used, and conversely if no events are desired, use NULL (in C) or nullptr (in C++) for the callback, and set the event interest to NO_EVENTS.
+The Ωedit™ library uses callbacks to inform the application of events of interest.  Events that trigger callbacks are listed below.  The event void pointer can be cast to point to an object associated with the event.  For example, a SESSION_EVT_EDIT event callback can have its session_event_ptr cast as a const omega_change_t * so the callback can get details on the change that caused the SESSION_EVT_EDIT.  If the event pointer is not used, it will be set to NULL when sent to the callback function.  If there is interest in only certain events, the desired events are or'ed together.  If all events are desired, the macro ALL_EVENTS can be used, and conversely if no events are desired, use NULL (in C) or nullptr (in C++) for the callback, and set the event interest to NO_EVENTS.
 
 ### Sessions
 
@@ -214,7 +214,7 @@ To pause viewport events from being generated, call `omega_session_pause_viewpor
 
 ## Putting The Basics Together
 
-There are several example programs in `src/examples` that demonstrate many of the capabilities of Ωedit.  Included are 2 simple examples of doing basic editing, one is a C program using the Ωedit C API and the other is a C++ program using the Ωedit `stl_string_adapter.hpp`.  The 2 simple examples are included below for reference.
+There are several example programs in `src/examples` that demonstrate many of the capabilities of Ωedit™.  Included are 2 simple examples of doing basic editing, one is a C program using the Ωedit™ C API and the other is a C++ program using the Ωedit™ `stl_string_adapter.hpp`.  The 2 simple examples are included below for reference.
 
 ### C
 
@@ -371,7 +371,7 @@ int omega_edit_create_checkpoint(omega_session_t *session_ptr, char const *check
 int omega_edit_destroy_last_checkpoint(omega_session_t *session_ptr);
 ```
 
-In Ωedit, checkpoints create a file on disk with all the current changes made, and the change and redo stacks are pushed into a checkpoint stack.  After the checkpoint, changes and undos made to these changes are put into new stacks.  Checkpoints can be used in circumstances where changes would take up a large amount of memory, so we make those large changes to a checkpoint file, then continue making changes from that new baseline (see Byte Transforms).  This allows keeping the change history and the ability to do undos in tact, trading storage space for memory efficiency.  Checkpoints can be created using `omega_edit_create_checkpoint` and destroyed using `omega_edit_destroy_last_checkpoint` explicitly by the user, or they may be required by the library (as is the case with applying byte transforms).  If a checkpoint is destroyed, session state returns to where it was just prior to the checkpoint creation (this is also known as "rollback").  Transactional editing systems could potentially be built using Ωedit's checkpointing capabilities.
+In Ωedit™, checkpoints create a file on disk with all the current changes made, and the change and redo stacks are pushed into a checkpoint stack.  After the checkpoint, changes and undos made to these changes are put into new stacks.  Checkpoints can be used in circumstances where changes would take up a large amount of memory, so we make those large changes to a checkpoint file, then continue making changes from that new baseline (see Byte Transforms).  This allows keeping the change history and the ability to do undos in tact, trading storage space for memory efficiency.  Checkpoints can be created using `omega_edit_create_checkpoint` and destroyed using `omega_edit_destroy_last_checkpoint` explicitly by the user, or they may be required by the library (as is the case with applying byte transforms).  If a checkpoint is destroyed, session state returns to where it was just prior to the checkpoint creation (this is also known as "rollback").  Transactional editing systems could potentially be built using Ωedit™'s checkpointing capabilities.
 
 ## Byte Transforms
 
@@ -384,7 +384,7 @@ int omega_edit_apply_transform(omega_session_t *session_ptr, omega_util_byte_tra
                                int64_t offset, int64_t length, char const *checkpoint_directory);
 ```
 
-The Ωedit library has support for pluggable byte transforms with the capability of changing every byte in a session or large segments thereof.  To handle possibly very large changes, checkpoints are used for memory efficiency.  For example, if all the ascii alphabetic characters in a session should be upper case, we can write that code in C++ as follows:
+The Ωedit™ library has support for pluggable byte transforms with the capability of changing every byte in a session or large segments thereof.  To handle possibly very large changes, checkpoints are used for memory efficiency.  For example, if all the ascii alphabetic characters in a session should be upper case, we can write that code in C++ as follows:
 
 ```c++
 // define to_upper transform
@@ -440,39 +440,39 @@ During the course of editing and testing, there are several helpful metrics that
 
 # Integration Beyond C/C++
 
-The choice to implement the Ωedit library using a C API was made to maximize integration possibilities across programming languages, operating systems, and hardware platforms.
+The choice to implement the Ωedit™ library using a C API was made to maximize integration possibilities across programming languages, operating systems, and hardware platforms.
 
 ## Scala
 
-Ωedit includes Scala bindings for integration with JVM servers and applications.  The Scala bindings are used to implement a Scala RPC server. 
+Ωedit™ includes Scala bindings for integration with JVM servers and applications.  The Scala bindings are used to implement a Scala RPC server. 
 
 ## Remote Procedure Call (RPC)
 
 ### Server
 
-For maximum deployment flexibility and loose coupled integrations Ωedit comes an RPC server implemented in Scala that runs on a Java Virtual Machine (JVM).
+For maximum deployment flexibility and loose coupled integrations Ωedit™ comes an RPC server implemented in Scala that runs on a Java Virtual Machine (JVM).
 
 ### Client
 
-Ωedit includes a TypeScript RPC client to make it easy to extend JavaScript or TypeScript backed editors (like Visual Studio Code).  The extension can start up the Ωedit RPC server, and interact with the server using the Ωedit TypeScript client.
+Ωedit™ includes a TypeScript RPC client to make it easy to extend JavaScript or TypeScript backed editors (like Visual Studio Code).  The extension can start up the Ωedit™ RPC server, and interact with the server using the Ωedit™ TypeScript client.
 
 ### Services
 
-The Ωedit RPC services are efficiently implemented using gRPC (https://grpc.io). The RPC services and messages are defined using Google protocol buffers, in `src/rpc/protos/omega_edit.proto`, from which stub code for the servers and client are generated.  Server stubs are generated and implemented in Scala (in `src/rpc/server/scala`) and client stubs are generated and implemented in TypeScript (in `src/rpc/client/ts`).
+The Ωedit™ RPC services are efficiently implemented using gRPC (https://grpc.io). The RPC services and messages are defined using Google protocol buffers, in `src/rpc/protos/omega_edit.proto`, from which stub code for the servers and client are generated.  Server stubs are generated and implemented in Scala (in `src/rpc/server/scala`) and client stubs are generated and implemented in TypeScript (in `src/rpc/client/ts`).
 
 #### Event Streams
 
-gRPC uses HTTP/2, which among other benefits, provides single and bidirectional streaming.  Ωedit uses two single directional streams to stream session, and viewport event information, from the server to the client.
+gRPC uses HTTP/2, which among other benefits, provides single and bidirectional streaming.  Ωedit™ uses two single directional streams to stream session, and viewport event information, from the server to the client.
 
 # Testing
 
 <img width="528" alt="Screen Shot 2022-07-28 at 18 53 01" src="https://user-images.githubusercontent.com/2205472/181651699-72aa8ae6-07cd-47c6-89d1-57dd6851fdf1.png">
 
-Ωedit is implemented in layers.  First there is the library, written in C/C++.  Layered on top of that is the Scala bindings.  From the Scala bindings, the RPC server is implemented.  Finally, there is the TypeScript RPC client, that uses the Scala RPC server, that is built using the Scala bindings, that uses the C/C++ library.  These layers provide several opportunities for testing.
+Ωedit™ is implemented in layers.  First there is the library, written in C/C++.  Layered on top of that is the Scala bindings.  From the Scala bindings, the RPC server is implemented.  Finally, there is the TypeScript RPC client, that uses the Scala RPC server, that is built using the Scala bindings, that uses the C/C++ library.  These layers provide several opportunities for testing.
 
 ## Library Testing
 
-The Ωedit C/C++ library is tested using Catch2.  The test code is in `src/tests/integration/omega_test.cpp`.  This test suite is run in myriad static and shared configurations using cmake's `ctest` tool and test configurations found in `src/test/CMakeLists.txt`.
+The Ωedit™ C/C++ library is tested using Catch2.  The test code is in `src/tests/integration/omega_test.cpp`.  This test suite is run in myriad static and shared configurations using cmake's `ctest` tool and test configurations found in `src/test/CMakeLists.txt`.
 
 ## Scala Binding and RPC Server Testing
 
@@ -480,4 +480,4 @@ The Scala bindings and RPC server are tested using `sbt` and Scala BDD-style tes
 
 ## TypeScript RPC Client Testing
 
-The Ωedit TypeScript RPC client is tested using `npm test`, which execute mocha tests defined in `src/rpc/client/ts/tests/specs/client.spec.ts`.  The client interacts with the Scala RPC server.
+The Ωedit™ TypeScript RPC client is tested using `npm test`, which execute mocha tests defined in `src/rpc/client/ts/tests/specs/client.spec.ts`.  The client interacts with the Scala RPC server.
