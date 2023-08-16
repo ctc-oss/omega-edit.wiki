@@ -1,4 +1,4 @@
-The copyright header for Ωedit source code is:
+The copyright header for Ωedit™ source code is:
 
 ```
 Copyright (c) 2021 Concurrent Technologies Corporation.                                                       
