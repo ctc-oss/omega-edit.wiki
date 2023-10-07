@@ -544,7 +544,7 @@ int64_t omega_character_counts_quad_byte_chars(const omega_character_counts_t *c
 int64_t omega_character_counts_invalid_bytes(const omega_character_counts_t *counts_ptr);
 ```
 
-Given a BOM enum, the following function provides the string version of the BOM:
+Given a BOM enum, the following function provides the string version of the BOM and the size of the BOM in bytes:
 
 ```c
 // declared in utility.h
@@ -555,6 +555,14 @@ Given a BOM enum, the following function provides the string version of the BOM:
  * @return string representation of the given BOM ("none", "UTF-8", "UTF-16LE", "UTF-16BE", "UTF-32LE", "UTF-32BE")
  */
 char const *omega_util_BOM_to_string(omega_bom_t bom);
+
+/**
+ * Given a byte order mark (BOM), return the size of the byte order mark (BOM) in bytes
+ * @param bom byte order mark (BOM) to get the size of
+ * @return size of the byte order mark (BOM) in bytes
+ */
+size_t omega_util_BOM_size(omega_bom_t bom);
+
 ```
 
 # Integration Beyond C/C++
