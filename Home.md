@@ -386,19 +386,18 @@ int omega_edit_apply_transform(omega_session_t *session_ptr, omega_util_byte_tra
 
 The Ωedit™ library has support for pluggable byte transforms with the capability of changing every byte in a session or large segments thereof.  To handle possibly very large changes, checkpoints are used for memory efficiency.  For example, if all the ascii alphabetic characters in a session should be upper case, we can write that code in C++ as follows:
 
-```c++
+```c
 // define to_upper transform
 omega_byte_t to_upper(omega_byte_t byte, void *) { return toupper(byte); }
 
-...
-
+...c
 // apply the transform to bytes in a session (0 length means all bytes after the given offset), with a checkpoint file written in the ./checkpoints directory
 omega_edit_apply_transform(session_ptr, to_lower, nullptr, 0, 0, "./checkpoints"));
 ```
 
 For another more involved example, suppose a configurable bit mask is to be applied to a specific segment of bytes in a session:
 
-```c++
+```c
 // define a mask info struct
 typedef struct mask_info_struct {
     omega_byte_t mask;
@@ -412,8 +411,7 @@ omega_byte_t byte_mask_transform(omega_byte_t byte, void *user_data_ptr) {
     return omega_util_mask_byte(byte, mask_info_ptr->mask, mask_info_ptr->mask_kind);
 }
 
-...
-
+...c
 // create and configure mask info
 mask_info_t mask_info;
 mask_info.mask_kind = MASK_XOR;
@@ -431,12 +429,133 @@ During the course of editing and testing, there are several helpful metrics that
 
 | RPC CountKind         | C/C++ Library Function                | Description                                        |
 | :-------------------- | :------------------------------------ | :------------------------------------------------- |
-| COUNT_FILE_SIZE       | omega_session_get_computed_file_size  | computed file size in bytes                        |
+| COUNT_FILE_SIZE       | omega_session_get_computed_file_size  | computed file size (with changes applied) in bytes |
 | COUNT_CHANGES         | omega_session_get_num_changes         | number of active changes                           |
 | COUNT_UNDOS           | omega_session_get_num_undone_changes  | number of undone changes eligible for being redone |
 | COUNT_VIEWPORTS       | omega_session_get_num_viewports       | number of active viewports                         |
 | COUNT_CHECKPOINTS     | omega_session_get_num_checkpoints     | number of session checkpoints                      |
 | COUNT_SEARCH_CONTEXTS | omega_session_get_num_search_contexts | number of active search contexts                   |
+
+### Multi-byte Characters
+
+Another set of metrics provides information on Multi-byte characters.  Multi-byte characters are detected based on a Byte Order Mark (BOM) detected at the beginning of a file.  If no BOM is detected, UTF-8 is assumed.  The following table describes the various BOMs detected in Ωedit™:
+
+| BOM Enum    | BOM Bytes   | BOM Length | BOM as string | Bytes Per Character | Description                       |
+| :---------- | :---------- | :--------- | :------------ | :------------------ | :-------------------------------- |
+| BOM_NONE    |             | 0          | "none"        | 1                   | No BOM detected                   |
+| BOM_UTF8    | EF BB BF    | 3          | "UTF-8"       | 1, 2, 3, or 4       | UTF-8 BOM detected                |
+| BOM_UTF16LE | FF FE       | 2          | "UTF-16LE"    | 2 or 4              | UTF-16 Little Endian BOM detected |
+| BOM_UTF16BE | FE FF       | 2          | "UTF-16BE"    | 2 or 4              | UTF-16 Big Endian BOM detected    |
+| BOM_UTF32LE | FF FE 00 00 | 4          | "UTF-32LE"    | 4                   | UTF-32 Little Endian BOM detected |
+| BOM_UTF32BE | 00 00 FE FF | 4          | "UTF-32BE"    | 4                   | UTF-32 Big Endian BOM detected    |
+
+Given a segment in a session, the following function is provided for the purpose of profiling the character counts:
+
+```c
+/**
+ * Given a session, offset and length, populate character counts
+ * @param session_ptr session to count characters in
+ * @param counts_ptr pointer to the character counts to populate
+ * @param offset where in the session to begin counting characters
+ * @param length number of bytes from the offset to stop counting characters (if 0, it will count to the end of the session)
+ * @return zero on success and non-zero otherwise
+ */
+int omega_session_character_counts(const omega_session_t *session_ptr, omega_character_counts_t *counts_ptr,
+                                   int64_t offset, int64_t length);
+```
+
+The `omega_character_counts_t` object is created, destroyed, queried, and mutated using the following functions:
+
+```c
+// defined in character_counts.h
+
+/**
+ * Create a new omega_character_counts_t object
+ * @return new omega_character_counts_t object
+ */
+omega_character_counts_t *omega_character_counts_create();
+
+/**
+ * Destroy an omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to destroy
+ */
+void omega_character_counts_destroy(omega_character_counts_t *counts_ptr);
+
+/**
+ * Reset an omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to reset
+ */
+void omega_character_counts_reset(omega_character_counts_t *counts_ptr);
+
+/**
+ * Get the byte order mark (BOM) for the given omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to get the BOM from
+ * @return BOM for the given omega_character_counts_t object
+ */
+omega_bom_t omega_character_counts_get_BOM(const omega_character_counts_t *counts_ptr);
+
+/**
+ * Set the byte order mark (BOM) for the given omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to set the BOM for
+ * @param bom BOM to set for the given omega_character_counts_t object
+ */
+void omega_character_counts_set_BOM(omega_character_counts_t *counts_ptr, omega_bom_t bom);
+
+/**
+ * Get the number of BOM bytes found for the given omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to get the number of BOM bytes from
+ * @return number of BOM bytes found for the given omega_character_counts_t object
+ */
+int64_t omega_character_counts_bom_bytes(const omega_character_counts_t *counts_ptr);
+
+/**
+ * Get the number of single byte characters for the given omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to get the number of single byte characters from
+ * @return number of single byte characters for the given omega_character_counts_t object
+ */
+int64_t omega_character_counts_single_byte_chars(const omega_character_counts_t *counts_ptr);
+
+/**
+ * Get the number of double byte characters for the given omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to get the number of double byte characters from
+ * @return number of double byte characters for the given omega_character_counts_t object
+ */
+int64_t omega_character_counts_double_byte_chars(const omega_character_counts_t *counts_ptr);
+
+/**
+ * Get the number of triple byte characters for the given omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to get the number of triple byte characters from
+ * @return number of triple byte characters for the given omega_character_counts_t object
+ */
+int64_t omega_character_counts_triple_byte_chars(const omega_character_counts_t *counts_ptr);
+
+/**
+ * Get the number of quad byte characters for the given omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to get the number of quad byte characters from
+ * @return number of quad byte characters for the given omega_character_counts_t object
+ */
+int64_t omega_character_counts_quad_byte_chars(const omega_character_counts_t *counts_ptr);
+
+/**
+ * Get the number of invalid sequences for the given omega_character_counts_t object
+ * @param counts_ptr omega_character_counts_t object to get the number of invalid sequences from
+ * @return number of invalid sequences for the given omega_character_counts_t object
+ */
+int64_t omega_character_counts_invalid_bytes(const omega_character_counts_t *counts_ptr);
+```
+
+Given a BOM enum, the following function provides the string version of the BOM:
+
+```c
+// declared in utility.h
+
+/**
+ * Convert the given byte order mark (BOM) to a string
+ * @param bom byte order mark (BOM) to convert
+ * @return string representation of the given BOM ("none", "UTF-8", "UTF-16LE", "UTF-16BE", "UTF-32LE", "UTF-32BE")
+ */
+char const *omega_util_BOM_to_string(omega_bom_t bom);
+```
 
 # Integration Beyond C/C++
 
